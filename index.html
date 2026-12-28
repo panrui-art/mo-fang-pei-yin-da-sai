@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>模仿配音大赛</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--stage:#17102b;--stage2:#241645;--paper:#fff7e8;--ink:#2b1d3a;--coral:#ff5d47;--gold:#ffc94d;--teal:#2dd4bf;--muted:#cbbde6}
+html,body{margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:
+    radial-gradient(ellipse 60% 42% at 18% -6%,rgba(255,201,77,.34),transparent 70%),
+    radial-gradient(ellipse 60% 42% at 82% -6%,rgba(45,212,191,.28),transparent 70%),
+    radial-gradient(ellipse 90% 55% at 50% 112%,rgba(255,93,71,.30),transparent 70%),
+    linear-gradient(180deg,var(--stage2),var(--stage) 55%);
+  color:#fff;min-height:100vh;
+  padding:14px 14px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),22px);
+}
+.wrap{max-width:640px;margin:0 auto}
+.marquee{border:3px solid var(--gold);border-radius:22px;padding:16px 16px 14px;position:relative;
+  background:rgba(23,16,43,.72);box-shadow:0 0 0 6px rgba(255,201,77,.14),0 18px 44px rgba(0,0,0,.45)}
+.marquee:before{content:"";position:absolute;inset:5px;border-radius:17px;pointer-events:none;
+  background-image:radial-gradient(circle,var(--gold) 2.6px,transparent 3.2px);
+  background-size:26px 26px;background-position:0 0;opacity:.5;
+  -webkit-mask:linear-gradient(#000,#000) top/100% 12px no-repeat,linear-gradient(#000,#000) bottom/100% 12px no-repeat;
+  mask:linear-gradient(#000,#000) top/100% 12px no-repeat,linear-gradient(#000,#000) bottom/100% 12px no-repeat}
+h1{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-weight:400;font-size:clamp(34px,9vw,52px);
+  margin:4px 0 2px;text-align:center;letter-spacing:2px;color:var(--gold);
+  text-shadow:0 3px 0 var(--coral),0 6px 22px rgba(0,0,0,.55)}
+.sub{text-align:center;color:var(--muted);margin:0 0 14px;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.step{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 8px;text-align:center;font-size:14px;line-height:1.45}
+.step b{display:block;font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;color:var(--teal);font-size:19px;margin-bottom:2px}
+.micpanel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px}
+#micBtn{width:100%;min-height:64px;border:0;border-radius:16px;cursor:pointer;
+  font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-size:27px;letter-spacing:2px;color:#fff;
+  background:linear-gradient(180deg,#ff7a5c,var(--coral));box-shadow:0 6px 0 #b93a28,0 14px 30px rgba(255,93,71,.4)}
+#micBtn:active{transform:translateY(3px);box-shadow:0 3px 0 #b93a28}
+#micBtn.on{background:linear-gradient(180deg,#34d399,#0d9488);box-shadow:0 6px 0 #0b6e63}
+#micStatus{margin:11px 2px 8px;font-size:15px;color:#ffe9c9;text-align:center}
+.meter{height:14px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold),var(--coral));transition:width .07s linear}
+#micHelp{display:none;margin-top:10px;background:rgba(0,0,0,.28);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.65;color:#ffe9c9}
+#micHelp ol{margin:0;padding-left:20px}
+.card{background:var(--paper);color:var(--ink);border-radius:22px;padding:20px 18px;margin-top:16px;
+  box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.card h2{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-weight:400;font-size:30px;margin:0 0 10px}
+.card h3{font-size:18px;margin:18px 0 8px}
+.fld{display:block;font-size:15px;font-weight:600;margin-bottom:12px}
+.fld input,.fld textarea,.joinrow input{width:100%;margin-top:6px;padding:13px 14px;font-size:17px;border:2px solid #e3d3b8;
+  border-radius:13px;background:#fff;color:var(--ink);font-family:inherit}
+button{font-family:inherit}
+.big{display:block;width:100%;min-height:56px;border-radius:15px;border:2px solid var(--ink);cursor:pointer;
+  font-size:19px;font-weight:700;background:#fff;color:var(--ink);margin:10px 0;padding:10px 14px}
+.big.primary{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 5px 0 #b93a28}
+.big.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #b93a28}
+.big.ghost{background:transparent}
+.joinrow{display:flex;gap:10px;align-items:stretch;margin:10px 0}
+.joinrow input{flex:1.2;margin:0;text-transform:uppercase;letter-spacing:3px;text-align:center;font-weight:700;min-width:0}
+.joinrow .big{flex:1;margin:0;width:auto}
+.altrow{display:flex;gap:10px}
+.altrow .big{flex:1}
+.notice{background:#ffe1da;color:#8c2b1a;border-radius:14px;padding:13px 15px;margin-top:16px;font-size:15.5px;line-height:1.55}
+.codebox{text-align:center;background:#fff;border:2px dashed var(--coral);border-radius:16px;padding:13px;margin-bottom:14px}
+.codebox span{display:block;color:#8a7a5f;font-size:14px}
+.codebox strong{display:block;font-size:44px;letter-spacing:10px;color:var(--coral);font-family:ui-monospace,Menlo,monospace}
+.codebox small{color:#8a7a5f;line-height:1.5;display:block}
+.players{list-style:none;margin:0 0 12px;padding:0}
+.players li{display:flex;align-items:center;gap:8px;padding:11px 12px;background:#fff;border-radius:12px;margin-bottom:7px;font-size:16.5px}
+.pname{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.pname em{font-style:normal;color:#8a7a5f;font-weight:400}
+.ptag{font-size:13px;color:#0d9488;background:#d9f6f0;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.pscore{font-weight:800;color:var(--coral);white-space:nowrap}
+.setrow{display:flex;align-items:center;gap:10px;margin:12px 0}
+.setrow>span{font-weight:700;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid #e3d3b8;background:#fff;
+  font-size:16px;font-weight:600;cursor:pointer;color:var(--ink)}
+.chip.sel{background:var(--gold);border-color:var(--gold)}
+.chip:disabled{opacity:.55;cursor:default}
+.hint{color:#8a7a5f;font-size:14.5px;line-height:1.6}
+.waiting{text-align:center;color:#8a7a5f;font-size:16px;padding:10px 0}
+.linkbtn{display:block;margin:14px auto 0;background:none;border:0;color:#8a7a5f;font-size:15px;
+  text-decoration:underline;cursor:pointer;min-height:44px;padding:8px 16px}
+.roundhead{display:flex;justify-content:space-between;align-items:center;color:#8a7a5f;font-weight:700;margin-bottom:6px}
+.cat{background:var(--teal);color:#07332e;border-radius:99px;padding:4px 13px;font-size:14px}
+.desc{margin:0 0 10px;color:#5c4a72;font-size:16px}
+.line{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-size:clamp(24px,6.4vw,34px);line-height:1.4;
+  background:#fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:10px;overflow-wrap:anywhere}
+#contour{width:100%;height:110px;display:block;background:#fff;border-radius:16px}
+.turn{font-size:17px;text-align:center}
+.recbox{text-align:center;padding:8px 0}
+.recdot{width:20px;height:20px;border-radius:50%;background:var(--coral);margin:6px auto;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
+@media (prefers-reduced-motion:reduce){.recdot{animation:none}}
+.track{height:12px;border-radius:99px;background:#eadfc8;overflow:hidden;margin:8px 0;flex:1}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:99px;transition:width .08s linear}
+.big-track{height:18px}
+.myscore{display:flex;align-items:baseline;gap:10px;justify-content:center;margin:14px 0 8px}
+.myscore strong{font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:64px;color:var(--coral);line-height:1}
+.myscore span{font-size:16.5px;color:#5c4a72}
+.bar{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:14.5px}
+.bar span{width:34px;color:#8a7a5f;font-weight:600}
+.bar b{width:30px;text-align:right}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:flex;gap:12px;background:#fff;border-radius:16px;padding:14px;margin-bottom:10px}
+.rk{font-family:"ZCOOL KuaiLe",sans-serif;font-size:30px;color:var(--gold);text-shadow:0 2px 0 var(--coral);line-height:1.1}
+.rbody{flex:1;min-width:0}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;font-size:18px}
+.rscore{font-weight:800;color:var(--coral);font-size:21px}
+.rscore.none{color:#b7a888;font-size:15px}
+.rcomment{color:#5c4a72;margin:3px 0 6px}
+.final{text-align:center}
+.final-tag{color:#8a7a5f;letter-spacing:6px;margin:0}
+.champ{font-size:52px!important;color:var(--coral);margin:4px 0!important;overflow-wrap:anywhere}
+.funnyking{font-size:18px;font-weight:700;color:#0d9488}
+.tablewrap{overflow-x:auto;margin:14px 0}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:15.5px}
+th,td{padding:11px 8px;text-align:center;border-bottom:1px solid #f0e4cb}
+th{background:#fdf0d5}
+#toast{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px);
+  transform:translate(-50%,20px);background:#2b1d3a;color:#ffe9c9;border:1px solid var(--gold);
+  padding:13px 20px;border-radius:99px;font-size:15.5px;opacity:0;pointer-events:none;transition:.25s;
+  max-width:92vw;text-align:center;z-index:50;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:18px;line-height:1.7}
+@media (max-width:420px){.steps{gap:6px}.step{font-size:13px;padding:9px 5px}.codebox strong{font-size:36px;letter-spacing:7px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="marquee">
+    <h1>模仿配音大赛</h1>
+    <p class="sub">听原声 · 学着模仿 · 比谁最像</p>
+    <div class="steps">
+      <div class="step"><b>第一步</b>点下面按钮<br>开启麦克风</div>
+      <div class="step"><b>第二步</b>建房间或输码<br>喊朋友一起</div>
+      <div class="step"><b>第三步</b>听原声模仿<br>比匹配度</div>
+    </div>
+    <div class="micpanel">
+      <button id="micBtn" type="button">开启麦克风</button>
+      <p id="micStatus">还没开启，点上面按钮就会弹出授权</p>
+      <div class="meter" aria-hidden="true"><i id="micMeterFill"></i></div>
+      <div id="micHelp"></div>
+    </div>
+  </header>
+  <main id="app"></main>
+  <footer>共 40 道题：搞笑拟声 · 原创唱段 · 配音台词 · 动物叫声<br>录音只留在你的设备上试听，联机只同步分数</footer>
+</div>
+<div id="toast" role="status"></div>
+<script>
+(()=>{var Ae={mix:"混合",funny:"搞笑声音",singing:"唱歌",voice:"配音台词",animal:"动物与拟声"},U=[{id:"f1",cat:"funny",title:"警笛滑音",desc:"学警笛上下滑，越滑越起劲",line:"呜——哇——呜——哇——",duration:3.2,baseFreq:660,wave:"sine",contour:[[0,-5],[0.25,7],[0.5,-5],[0.75,7],[1,-5]],segments:[[0,1]],kind:"contour",recipe:"siren",hint:"声音像过山车一样上下滑，不要断气"},{id:"f2",cat:"funny",title:"弹跳小球",desc:"皮球越弹越快，最后滚走",line:"嘣…嘣…嘣、嘣、嘣嘣嘣",duration:2.8,baseFreq:320,wave:"sine",contour:[[0,4],[0.18,2],[0.38,0],[0.55,-1],[0.68,-2],[0.8,-3],[0.9,-4],[1,-5]],segments:[[0,0.1],[0.2,0.3],[0.4,0.48],[0.56,0.62],[0.69,0.74],[0.8,0.84],[0.9,0.93],[0.96,1]],kind:"bursts",recipe:"bounce",hint:"每一下短促有力，间隔越来越短"},{id:"f3",cat:"funny",title:"门铃叮咚",desc:"经典两声门铃，清脆一点",line:"叮——咚——",duration:1.8,baseFreq:784,wave:"triangle",contour:[[0,4],[0.45,4],[0.55,0],[1,0]],segments:[[0,0.42],[0.52,1]],kind:"melody",recipe:"bell",notes:[[0,0.7,4],[0.9,0.9,0]],hint:"第一声高、第二声低，像在说「来啦」"},{id:"f4",cat:"funny",title:"连环打嗝",desc:"停不下来的打嗝节奏",line:"嗝！…嗝！…嗝嗝！…嗝！",duration:3,baseFreq:220,wave:"square",contour:[[0,0],[0.1,9],[0.3,0],[0.4,9],[0.55,0],[0.62,9],[0.72,0],[0.8,9],[1,0]],segments:[[0.02,0.12],[0.3,0.4],[0.55,0.63],[0.66,0.74],[0.88,1]],kind:"bursts",recipe:"hiccup",hint:"每声都要短、脆、往上提，中间留停顿"},{id:"f5",cat:"funny",title:"机器人报到",desc:"一字一顿的机器人腔",line:"我—是—机—器—人—嗶—",duration:3,baseFreq:180,wave:"square",contour:[[0,0],[0.16,0],[0.2,3],[0.36,3],[0.4,0],[0.56,0],[0.6,5],[0.76,5],[0.8,12],[1,12]],segments:[[0,0.15],[0.2,0.35],[0.4,0.55],[0.6,0.75],[0.82,1]],kind:"contour",recipe:"robot",hint:"音调台阶式跳，节奏像打拍子一样整齐"},{id:"f6",cat:"funny",title:"山谷回声",desc:"对着山谷喊，回声越来越小",line:"喂——喂——喂——",duration:3.4,baseFreq:440,wave:"sine",contour:[[0,5],[0.2,0],[0.38,5],[0.55,0],[0.72,5],[0.9,0],[1,-2]],segments:[[0,0.24],[0.36,0.58],[0.7,0.92]],kind:"contour",recipe:"echo",vowel:"ah",hint:"三声一次比一次轻，每声尾音往下坠"},{id:"f7",cat:"funny",title:"连环放屁",desc:"噗噗噗停不下来，越放越没底气",line:"噗——噗噗——噗噗噗！",duration:2.8,baseFreq:95,wave:"sawtooth",contour:[[0,2],[0.18,-3],[0.3,0],[0.45,-5],[0.6,-2],[0.78,-7],[1,-11]],segments:[[0,0.16],[0.26,0.4],[0.46,0.58],[0.64,0.78],[0.84,1]],kind:"bursts",recipe:"fart",noiseBased:!0,hint:"用嘴唇颤出低沉的噗噗声，一声比一声低、比一声虚"},{id:"f8",cat:"funny",title:"超级大喷嚏",desc:"憋了半天，终于喷出来了",line:"阿——阿——嚏！！",duration:2.2,baseFreq:480,wave:"sawtooth",contour:[[0,-2],[0.3,4],[0.55,8],[0.66,13],[0.8,2],[1,-6]],segments:[[0,0.28],[0.36,0.56],[0.62,1]],kind:"bursts",recipe:"sneeze",noiseBased:!0,hint:"先两次短吸气往上憋，最后一下爆发喷出"},{id:"f9",cat:"funny",title:"吸溜面条",desc:"一大口面条吸溜进嘴，最后咕咚咽下",line:"吸溜吸溜——咕咚！",duration:3,baseFreq:720,wave:"sine",contour:[[0,-4],[0.35,3],[0.45,-2],[0.75,5],[0.85,-8],[1,-12]],segments:[[0,0.36],[0.42,0.76],[0.82,1]],kind:"bursts",recipe:"noodle",noiseBased:!0,hint:"嘴唇收紧吸气发出吸溜声，音调往上走，最后咕咚一声收尾"},{id:"f10",cat:"funny",title:"雷声大呼噜",desc:"睡得香甜，呼噜打得震天响",line:"呼——噜——呼——噜——",duration:3.6,baseFreq:115,wave:"sawtooth",contour:[[0,0],[0.2,2],[0.42,-3],[0.55,0],[0.75,3],[1,-4]],segments:[[0,0.42],[0.5,0.94]],kind:"bursts",recipe:"snore",noiseBased:!0,hint:"声音压到最低、喉咙里滚，两个长呼噜中间留口气"},{id:"s1",cat:"singing",title:"公主风原创唱段",desc:"原创旋律 · 梦幻管弦垫，像童话里登场",line:"啊——啊——星光落下来",duration:4,baseFreq:523,wave:"sawtooth",contour:[[0,0],[0.19,4],[0.38,7],[0.56,12],[0.78,7],[1,7]],segments:[[0,0.17],[0.19,0.36],[0.38,0.55],[0.56,0.76],[0.78,1]],kind:"melody",recipe:"voice",vowel:"ah",accomp:"orchestra",vibrato:0.8,notes:[[0,0.68,0],[0.76,0.68,4],[1.52,0.68,7],[2.28,0.8,12],[3.12,0.88,7]],hint:"像公主登场一样亮堂地唱，最高音站稳带颤音"},{id:"s2",cat:"singing",title:"流行抒情原创唱段",desc:"原创旋律 · 钢琴垫底，温柔往下走",line:"哦——慢慢靠近你",duration:3.8,baseFreq:440,wave:"sawtooth",contour:[[0,7],[0.17,4],[0.34,2],[0.51,0],[0.76,-3],[1,-3]],segments:[[0,0.15],[0.17,0.32],[0.34,0.49],[0.51,0.74],[0.76,1]],kind:"melody",recipe:"voice",vowel:"oh",accomp:"piano",vibrato:0.55,notes:[[0,0.58,7],[0.65,0.58,4],[1.3,0.58,2],[1.95,0.9,0],[2.9,0.9,-3]],hint:"气声多一点、滑音连起来，像流行情歌那样诉说"},{id:"s3",cat:"singing",title:"流行摇滚原创唱段",desc:"原创旋律 · 鼓点贝斯，冲劲十足",line:"嘿！冲啊——冲向明天！",duration:3.2,baseFreq:392,wave:"sawtooth",contour:[[0,0],[0.13,0],[0.25,7],[0.38,12],[0.56,7],[0.69,4],[0.81,7],[1,7]],segments:[[0,0.11],[0.13,0.23],[0.25,0.36],[0.38,0.54],[0.56,0.67],[0.69,0.79],[0.81,1]],kind:"melody",recipe:"voice",vowel:"ah",accomp:"rock",vibrato:0.25,notes:[[0,0.34,0],[0.4,0.32,0],[0.8,0.34,7],[1.2,0.52,12],[1.8,0.34,7],[2.2,0.32,4],[2.6,0.6,7]],hint:"短促有力地喊唱，最高音那一下把气势顶满"},{id:"s4",cat:"singing",title:"民谣原创小调",desc:"原创旋律 · 拨弦伴奏，山路上的小调",line:"啦啦啦，山路弯弯",duration:3,baseFreq:349,wave:"sawtooth",contour:[[0,0],[0.18,2],[0.37,4],[0.55,2],[0.73,0],[1,0]],segments:[[0,0.16],[0.18,0.35],[0.37,0.53],[0.55,0.71],[0.73,1]],kind:"melody",recipe:"voice",vowel:"la",accomp:"folk",vibrato:0.35,notes:[[0,0.48,0],[0.55,0.48,2],[1.1,0.48,4],[1.65,0.48,2],[2.2,0.8,0]],hint:"轻松自然地哼，像边走山路边唱"},{id:"s5",cat:"singing",title:"说唱节奏原创段",desc:"原创节奏 · 鼓机垫底，卡点念出来",line:"节拍节拍，跟着我摇摆！",duration:2.6,baseFreq:220,wave:"sawtooth",contour:[[0,0],[0.12,0],[0.23,3],[0.35,0],[0.46,0],[0.58,5],[0.69,3],[0.81,0],[1,0]],segments:[[0,0.09],[0.12,0.2],[0.23,0.32],[0.35,0.43],[0.46,0.55],[0.58,0.66],[0.69,0.78],[0.81,1]],kind:"melody",recipe:"voice",vowel:"ah",accomp:"beat",vibrato:0.05,noiseBased:!0,notes:[[0,0.22,0],[0.3,0.22,0],[0.6,0.22,3],[0.9,0.22,0],[1.2,0.22,0],[1.5,0.22,5],[1.8,0.22,3],[2.1,0.5,0]],hint:"不用管音高多准，卡住节拍、一字一顿有气势"},{id:"s6",cat:"singing",title:"音乐剧夸张唱腔",desc:"原创旋律 · 舞台腔拉满，戏剧感爆棚",line:"我——是——舞台之王——！",duration:3.2,baseFreq:466,wave:"sawtooth",contour:[[0,-5],[0.2,0],[0.41,7],[0.61,12],[1,12]],segments:[[0,0.18],[0.2,0.39],[0.41,0.59],[0.61,1]],kind:"melody",recipe:"voice",vowel:"ah",accomp:"musical",vibrato:1,notes:[[0,0.58,-5],[0.65,0.58,0],[1.3,0.58,7],[1.95,1.25,12]],hint:"一步比一步高，最后一音夸张拉长、颤音拉满"},{id:"s7",cat:"singing",title:"摇篮曲哼唱",desc:"原创旋律 · 轻轻摇晃的感觉",line:"嗯——嗯——嗯——嗯——",duration:3.6,baseFreq:349,wave:"sawtooth",contour:[[0,7],[0.25,4],[0.5,7],[0.75,4],[1,0]],segments:[[0,0.24],[0.26,0.49],[0.51,0.74],[0.76,1]],kind:"melody",recipe:"voice",vowel:"hum",accomp:"lullaby",vibrato:0.3,notes:[[0,0.85,7],[0.9,0.85,4],[1.8,0.85,7],[2.7,0.9,0]],hint:"闭嘴哼唱，高低高低慢慢晃，最后一音落回家"},{id:"s8",cat:"singing",title:"长音大挑战",desc:"一个音拉长，中间轻轻起伏",line:"啊——————",duration:3.6,baseFreq:440,wave:"sawtooth",contour:[[0,-2],[0.3,0],[0.55,2],[0.8,0],[1,-1]],segments:[[0,1]],kind:"contour",recipe:"voice",vowel:"ah",accomp:"piano",vibrato:0.6,hint:"一口气拉满，音高像小山丘一样缓升缓降"},{id:"s9",cat:"singing",title:"海豚音冲刺",desc:"从低音一路冲上高音再滑落",line:"呜——啊——！",duration:2.8,baseFreq:330,wave:"sawtooth",contour:[[0,-7],[0.45,12],[0.6,12],[1,0]],segments:[[0,1]],kind:"contour",recipe:"voice",vowel:"ee",accomp:"orchestra",vibrato:0.7,hint:"一路冲到最高点停一下，再滑下来"},{id:"v1",cat:"voice",title:"夸张大反派",desc:"用反派的腔调放狠话",line:"哼哼哼……这座城，迟早是我的！",emotion:"夸张反派 · 低沉得意",duration:3.4,baseFreq:160,wave:"sawtooth",contour:[[0,0],[0.2,-2],[0.35,2],[0.55,0],[0.75,4],[1,-3]],segments:[[0,0.3],[0.38,0.62],[0.68,1]],kind:"tts",tts:{text:"哼哼哼，这座城，迟早是我的！",pitch:0.5,rate:0.85},hint:"先低笑三声，停顿，再把狠话一字一顿甩出来"},{id:"v2",cat:"voice",title:"撒娇求投喂",desc:"软乎乎地讨一块小蛋糕",line:"人家就想吃一小口嘛，好不好嘛～",emotion:"撒娇 · 尾音上扬",duration:3,baseFreq:520,wave:"sine",contour:[[0,2],[0.3,5],[0.5,3],[0.7,6],[1,9]],segments:[[0,0.48],[0.55,1]],kind:"tts",tts:{text:"人家就想吃一小口嘛，好不好嘛？",pitch:1.6,rate:0.95},hint:"声音放软放高，句尾拖长往上飘"},{id:"v3",cat:"voice",title:"新闻播音腔",desc:"字正腔圆地播报一条假新闻",line:"本台消息：隔壁的猫，今天又睡过头了。",emotion:"播音腔 · 平稳端正",duration:3.8,baseFreq:220,wave:"triangle",contour:[[0,1],[0.25,0],[0.5,1],[0.75,0],[1,-2]],segments:[[0,0.28],[0.34,0.95]],kind:"tts",tts:{text:"本台消息：隔壁的猫，今天又睡过头了。",pitch:0.9,rate:0.9},hint:"语速均匀、音调平稳，句尾稳稳落下"},{id:"v4",cat:"voice",title:"哭腔控诉",desc:"委屈巴巴地控诉一块被偷吃的饼干",line:"我的饼干……你怎么可以吃掉我的饼干……",emotion:"哭腔 · 抽抽搭搭",duration:3.8,baseFreq:380,wave:"sine",contour:[[0,3],[0.25,-2],[0.45,4],[0.7,0],[1,-4]],segments:[[0,0.3],[0.42,0.72],[0.8,1]],kind:"tts",tts:{text:"我的饼干，你怎么可以吃掉我的饼干。",pitch:1.3,rate:0.8},hint:"声音发抖、中间抽气，越说越没力气"},{id:"v5",cat:"voice",title:"悄悄话报信",desc:"压低声音传递一个大秘密",line:"嘘……听我说，冰箱里藏着最后一块蛋糕。",emotion:"悄悄话 · 气声低语",duration:3.4,baseFreq:300,wave:"sine",contour:[[0,0],[0.2,2],[0.5,1],[0.8,3],[1,0]],segments:[[0,0.16],[0.24,0.5],[0.56,1]],kind:"tts",tts:{text:"嘘，听我说，冰箱里藏着最后一块蛋糕。",pitch:0.8,rate:0.85},hint:"用气声说，音量小但节奏要清楚"},{id:"v6",cat:"voice",title:"热血少年",desc:"燃起来！喊出你的决心",line:"我才不会放弃！这一次，我一定要赢！",emotion:"热血 · 冲劲十足",duration:3.2,baseFreq:300,wave:"sawtooth",contour:[[0,4],[0.3,7],[0.45,2],[0.7,6],[1,10]],segments:[[0,0.38],[0.48,1]],kind:"tts",tts:{text:"我才不会放弃！这一次，我一定要赢！",pitch:1.2,rate:1.05},hint:"两句一句比一句响，最后一句冲到最高"},{id:"v7",cat:"voice",title:"小孩哭闹找妈妈",desc:"扯着嗓子哭喊，越哭越委屈",line:"妈妈——我要妈妈——！",emotion:"小孩哭闹 · 高音拖腔",duration:3.2,baseFreq:620,wave:"sawtooth",contour:[[0,4],[0.25,9],[0.45,2],[0.65,10],[1,0]],segments:[[0,0.42],[0.5,1]],kind:"tts",tts:{text:"妈妈！我要妈妈！",pitch:1.9,rate:0.85},hint:"音调抬到最高、拖长音哭腔，中间抽一口气再喊"},{id:"v8",cat:"voice",title:"老爷爷讲古",desc:"慢悠悠回忆当年的糖葫芦街",line:"想当年啊……这条街，全是卖糖葫芦的。",emotion:"老爷爷 · 慢而沙哑",duration:4,baseFreq:150,wave:"sawtooth",contour:[[0,0],[0.25,-2],[0.45,1],[0.7,-1],[1,-4]],segments:[[0,0.32],[0.42,0.98]],kind:"tts",tts:{text:"想当年啊，这条街，全是卖糖葫芦的。",pitch:0.55,rate:0.72},hint:"压低嗓子、放慢语速，句尾拖着气往下沉"},{id:"a1",cat:"animal",title:"猫叫撒娇",desc:"学猫咪软软地叫两声",line:"喵——喵呜——",duration:2.6,baseFreq:620,wave:"sawtooth",contour:[[0,-3],[0.18,5],[0.38,-2],[0.55,-3],[0.75,6],[1,-1]],segments:[[0,0.42],[0.52,1]],kind:"contour",recipe:"cat",hint:"每声先滑上去再落下来，尾音发嗲"},{id:"a2",cat:"animal",title:"小狗汪汪",desc:"短促有力的汪汪叫",line:"汪！汪！汪汪！",duration:2.2,baseFreq:300,wave:"sawtooth",contour:[[0,6],[0.12,0],[0.3,6],[0.42,0],[0.6,7],[0.72,1],[0.82,7],[1,0]],segments:[[0,0.14],[0.28,0.42],[0.58,0.72],[0.8,0.96]],kind:"bursts",recipe:"dog",hint:"每声短、脆、往下砸，最后一组连着来"},{id:"a3",cat:"animal",title:"青蛙呱呱",desc:"池塘边低沉的呱呱声",line:"呱——呱——呱呱——",duration:2.8,baseFreq:140,wave:"square",contour:[[0,0],[0.2,-2],[0.4,0],[0.6,-2],[0.8,1],[1,-2]],segments:[[0,0.24],[0.36,0.6],[0.72,0.86],[0.9,1]],kind:"bursts",recipe:"frog",hint:"声音压到最低，喉咙里滚出来"},{id:"a4",cat:"animal",title:"小鸟啾啾",desc:"清晨小鸟的欢快叫声",line:"啾啾！啾——啾啾啾！",duration:2.4,baseFreq:1050,wave:"sine",contour:[[0,0],[0.12,7],[0.24,0],[0.36,7],[0.55,2],[0.68,9],[0.8,2],[0.9,9],[1,4]],segments:[[0,0.14],[0.2,0.34],[0.42,0.6],[0.68,0.8],[0.84,1]],kind:"bursts",recipe:"bird",hint:"音调高、速度快，像在枝头跳来跳去"},{id:"a5",cat:"animal",title:"奶牛哞哞",desc:"慢悠悠的一声长哞",line:"哞————",duration:2.8,baseFreq:180,wave:"sawtooth",contour:[[0,-2],[0.3,2],[0.6,2],[1,-4]],segments:[[0,1]],kind:"contour",recipe:"cow",hint:"低沉拖长，中间稳住，最后慢慢沉下去"},{id:"a6",cat:"animal",title:"鸭子嘎嘎",desc:"扁扁的嘎嘎笑声",line:"嘎！嘎！嘎嘎嘎！",duration:2.4,baseFreq:420,wave:"sawtooth",contour:[[0,3],[0.14,-3],[0.32,3],[0.46,-3],[0.62,4],[0.74,-2],[0.84,4],[1,-3]],segments:[[0,0.16],[0.3,0.46],[0.6,0.74],[0.8,0.94]],kind:"bursts",recipe:"duck",hint:"捏着嗓子扁扁地叫，每声都往下掉"},{id:"a7",cat:"animal",title:"猪叫哼唧",desc:"鼻音哼哼，最后哼唧一声",line:"哼哼——哼唧哼唧！",duration:2.6,baseFreq:165,wave:"sawtooth",contour:[[0,0],[0.22,-4],[0.32,1],[0.52,-4],[0.62,3],[0.8,-2],[0.9,6],[1,2]],segments:[[0,0.22],[0.3,0.52],[0.6,0.8],[0.86,1]],kind:"bursts",recipe:"pig",hint:"鼻子发音、喉咙里哼，每声往下沉，最后一声往上哼唧"},{id:"a8",cat:"animal",title:"羊叫咩咩",desc:"颤巍巍的咩咩声",line:"咩——咩——",duration:2.6,baseFreq:520,wave:"sawtooth",contour:[[0,-2],[0.2,3],[0.42,-1],[0.55,-2],[0.75,4],[1,0]],segments:[[0,0.42],[0.52,1]],kind:"contour",recipe:"sheep",hint:"声音发颤地拖长，像小羊在找妈妈"},{id:"a9",cat:"animal",title:"公鸡打鸣",desc:"清晨一声喔喔喔，喊醒全村",line:"喔喔喔——！",duration:2.8,baseFreq:700,wave:"sawtooth",contour:[[0,-2],[0.18,3],[0.24,0],[0.4,6],[0.46,2],[0.65,12],[0.85,10],[1,4]],segments:[[0,0.18],[0.24,0.42],[0.48,1]],kind:"bursts",recipe:"rooster",hint:"前两声短促垫一下，最后一声冲到最高拖长"}];function xe(e){return U.find((t)=>t.id===e)??U[0]}function Me(e){return e==="mix"?U:U.filter((t)=>t.cat===e)}function Q(e,t){let n=e.contour;if(t<=(n[0]?.[0]??0))return n[0]?.[1]??0;for(let r=1;r<n.length;r++){let[a,o]=n[r];if(t<=a){let[c,u]=n[r-1],s=a-c||1;return u+(o-u)*(t-c)/s}}return n[n.length-1]?.[1]??0}function _(e,t){let n=0;for(let[r,a]of e.segments)if(t>=r-0.03&&t<=a+0.03){let o=Math.min((t-(r-0.03))/0.06,(a+0.03-t)/0.06,1);n=Math.max(n,Math.max(0,o))}return n}var j=null;function ue(){if(!j)j=new(window.AudioContext??window.webkitAudioContext);if(j.state==="suspended")j.resume();return j}var M=(e,t)=>e*Math.pow(2,t/12),Y=null;function W(e){if(!Y||Y.sampleRate!==e.sampleRate){let t=e.sampleRate*2;Y=e.createBuffer(1,t,e.sampleRate);let n=Y.getChannelData(0),r=0;for(let a=0;a<t;a++){let o=Math.random()*2-1;r=r*0.55+o*0.45,n[a]=r*1.6}}return Y}var H=null;function $e(e){if(!H||H.sampleRate!==e.sampleRate){let t=Math.floor(e.sampleRate*1.4);H=e.createBuffer(2,t,e.sampleRate);for(let n=0;n<2;n++){let r=H.getChannelData(n);for(let a=0;a<t;a++)r[a]=(Math.random()*2-1)*Math.pow(1-a/t,2.6)}}return H}var ce=[];function T(e){return ce.push(e),e}function le(){if("speechSynthesis"in window)window.speechSynthesis.cancel();for(let e of ce)try{e.stop()}catch{}ce=[]}function et(e,t){let n=e.createDynamicsCompressor();n.threshold.value=-16,n.ratio.value=6,n.connect(e.destination);let r=e.createGain();r.gain.value=0.95,r.connect(n);let a=e.createConvolver();a.buffer=$e(e);let o=e.createGain();return o.gain.value=t,o.connect(a).connect(n),{dry:r,wet:o}}function F(e,t){e.connect(t.dry),e.connect(t.wet)}function oe(e,t,n,r){let a=e.createGain(),o=140;a.gain.setValueAtTime(0,n);for(let c=0;c<=140;c++){let u=c/140,s=Math.pow(_(t,u),0.75)*r;a.gain.linearRampToValueAtTime(s,n+u*t.duration)}return a.gain.linearRampToValueAtTime(0,n+t.duration+0.08),a}var ke={ah:[730,1090,2440],oh:[570,840,2410],ee:[270,2290,3010],la:[660,1150,2400],hum:[250,1000,2200]};function Ve(e,t,n={}){let r=e.createGain(),a=e.createGain(),[o,c,u]=ke[t]??ke.ah,s=[[o,5,0.85],[c,7,0.5],[u,9,0.22]];for(let[l,p,v]of s){let b=e.createBiquadFilter();b.type="bandpass",b.frequency.value=l,b.Q.value=p;let w=e.createGain();w.gain.value=v,r.connect(b).connect(w).connect(a)}let m=e.createBiquadFilter();m.type="lowpass",m.frequency.value=n.brightness??2600;let h=e.createGain();h.gain.value=t==="hum"?0.5:0.32,r.connect(m).connect(h).connect(a);let d=e.createGain();d.gain.value=0;let f=T(e.createBufferSource());f.buffer=W(e),f.loop=!0;let i=e.createBiquadFilter();return i.type="bandpass",i.frequency.value=3200,i.Q.value=0.6,f.connect(i).connect(d).connect(a),{input:r,output:a,breathGain:d}}function Qe(e,t,n,r,a,o){if(o<=0.02)return;let c=T(e.createOscillator());c.frequency.value=5.4;let u=e.createGain();u.gain.setValueAtTime(0,r),u.gain.linearRampToValueAtTime(n*0.018*o,r+Math.min(0.35,a*0.5)),c.connect(u).connect(t.frequency),c.start(r),c.stop(r+a+0.15)}function tt(e,t,n,r){let a=Ve(e,t.vowel??"ah",{breath:0.05}),o=T(e.createOscillator());o.type="sawtooth";let c=T(e.createOscillator());c.type="sine";let u=e.createGain();u.gain.value=0.35;let s=120;for(let h=0;h<=s;h++){let d=h/s,f=M(t.baseFreq,Q(t,d));if(h===0)o.frequency.setValueAtTime(f,r),c.frequency.setValueAtTime(f/2,r);else o.frequency.linearRampToValueAtTime(f,r+d*t.duration),c.frequency.linearRampToValueAtTime(f/2,r+d*t.duration)}Qe(e,o,t.baseFreq,r,t.duration,t.vibrato??0.4);let m=oe(e,t,r,0.5);a.breathGain.gain.value=0.035,o.connect(a.input),c.connect(u).connect(a.input),a.output.connect(m),F(m,n),o.start(r),c.start(r),o.stop(r+t.duration+0.15),c.stop(r+t.duration+0.15)}function nt(e,t,n,r){let a=Ve(e,t.vowel??"ah",{}),o=e.createGain();o.gain.value=0.55,a.output.connect(o),F(o,n),a.breathGain.gain.value=0.03;for(let[c,u,s]of t.notes??[]){let m=M(t.baseFreq,s),h=r+c,d=T(e.createOscillator());d.type="sawtooth",d.frequency.setValueAtTime(m*Math.pow(2,-0.075),h),d.frequency.exponentialRampToValueAtTime(m,h+Math.min(0.09,u*0.3));let f=T(e.createOscillator());f.type="sine",f.frequency.value=m/2;let i=e.createGain();i.gain.value=0.3;let l=e.createGain(),p=t.accomp==="beat"?0.85:0.72;l.gain.setValueAtTime(0,h),l.gain.linearRampToValueAtTime(p,h+0.035),l.gain.setTargetAtTime(p*0.82,h+0.05,0.08),l.gain.setValueAtTime(p*0.82,h+Math.max(0.05,u-0.07)),l.gain.linearRampToValueAtTime(0,h+u+0.04),Qe(e,d,m,h,u,t.vibrato??0.4),d.connect(l).connect(a.input),f.connect(i).connect(l),d.start(h),f.start(h),d.stop(h+u+0.1),f.stop(h+u+0.1)}}var ot=[0,7,9,5],rt=[4,4,3,4];function at(e,t,n,r,a,o,c){for(let u of[0,o,7,12])for(let s of[-5,5]){let m=T(e.createOscillator());m.type="sawtooth",m.frequency.value=M(a,u),m.detune.value=s;let h=e.createBiquadFilter();h.type="lowpass",h.frequency.value=1100;let d=e.createGain();d.gain.setValueAtTime(0,n),d.gain.linearRampToValueAtTime(c,n+Math.min(0.4,r*0.4)),d.gain.setValueAtTime(c,n+Math.max(0.1,r-0.25)),d.gain.linearRampToValueAtTime(0,n+r+0.15),m.connect(h).connect(d),F(d,t),m.start(n),m.stop(n+r+0.2)}}function ne(e,t,n,r,a,o=0.5){let c=T(e.createOscillator());c.type="triangle",c.frequency.value=r;let u=T(e.createOscillator());u.type="sine",u.frequency.value=r*2;let s=e.createGain();s.gain.value=0.3;let m=e.createGain();m.gain.setValueAtTime(a,n),m.gain.exponentialRampToValueAtTime(0.001,n+o),c.connect(m),u.connect(s).connect(m),F(m,t),c.start(n),u.start(n),c.stop(n+o+0.05),u.stop(n+o+0.05)}function E(e,t,n,r,a,o,c="sine"){let u=T(e.createOscillator());u.type=c,u.frequency.value=r;let s=e.createBiquadFilter();s.type="lowpass",s.frequency.value=500;let m=e.createGain();m.gain.setValueAtTime(0,n),m.gain.linearRampToValueAtTime(o,n+0.02),m.gain.setValueAtTime(o,n+Math.max(0.03,a-0.05)),m.gain.linearRampToValueAtTime(0,n+a),u.connect(s).connect(m),F(m,t),u.start(n),u.stop(n+a+0.05)}function ie(e,t,n,r=0.32){let a=T(e.createOscillator());a.type="sine",a.frequency.setValueAtTime(130,n),a.frequency.exponentialRampToValueAtTime(45,n+0.11);let o=e.createGain();o.gain.setValueAtTime(r,n),o.gain.exponentialRampToValueAtTime(0.001,n+0.16),a.connect(o),F(o,t),a.start(n),a.stop(n+0.2)}function Fe(e,t,n,r=0.06,a=!1){let o=T(e.createBufferSource());o.buffer=W(e),o.loop=!0;let c=e.createBiquadFilter();c.type="highpass",c.frequency.value=7000;let u=e.createGain(),s=a?0.22:0.05;u.gain.setValueAtTime(r,n),u.gain.exponentialRampToValueAtTime(0.001,n+s),o.connect(c).connect(u),F(u,t),o.start(n),o.stop(n+s+0.03)}function se(e,t,n,r=0.14){let a=T(e.createBufferSource());a.buffer=W(e),a.loop=!0;let o=e.createBiquadFilter();o.type="bandpass",o.frequency.value=1900,o.Q.value=0.7;let c=e.createGain();c.gain.setValueAtTime(r,n),c.gain.exponentialRampToValueAtTime(0.001,n+0.14),a.connect(o).connect(c),F(c,t),a.start(n),a.stop(n+0.18)}function it(e,t,n,r){let a=t.accomp??"none";if(a==="none")return;let o=t.duration/4,c=t.baseFreq/2;for(let u=0;u<4;u++){let s=r+u*o,m=ot[u]??0,h=rt[u]??4,d=M(c,m);if(a==="orchestra"||a==="musical")at(e,n,s,o+0.1,d,h,a==="orchestra"?0.028:0.022),[12,12+h,19,24].forEach((f,i)=>{ne(e,n,s+i*o/4,M(d,f),0.075,0.7)}),E(e,n,s,d/2,o*0.95,0.11);else if(a==="piano"||a==="lullaby")[0,h,7].forEach((f,i)=>{ne(e,n,s+i*0.04,M(d,f+12),0.07,1.1)}),ne(e,n,s+o/2,M(d,12+h),0.055,0.9),E(e,n,s,d/2,o*0.9,0.09);else if(a==="folk")[0,7,12,7].forEach((f,i)=>{ne(e,n,s+i*o/4,M(d,f+12),0.08,0.45)}),E(e,n,s,d/2,o/2,0.1,"triangle"),E(e,n,s+o/2,M(d/2,7),o/2,0.08,"triangle");else if(a==="rock"){for(let f=0;f<4;f++)E(e,n,s+f*o/4,d/2,o/4.5,0.13,"sawtooth"),ie(e,n,s+f*o/4,0.26),Fe(e,n,s+(f+0.5)*o/4,0.05);se(e,n,s+o/4,0.1),se(e,n,s+3*o/4,0.1)}else if(a==="beat"){ie(e,n,s,0.34),ie(e,n,s+o*0.62,0.3),se(e,n,s+o/2,0.15);for(let f=0;f<8;f++)Fe(e,n,s+f*o/8,f%2?0.035:0.055);E(e,n,s,d/2,o*0.45,0.14),E(e,n,s+o*0.62,M(d/2,3),o*0.3,0.12)}}}var Se={cat:{wave:"sawtooth",formants:[850,2300],formantQ:6,lowpass:3200,noise:0.1,noiseType:"bandpass",noiseFreq:3000,noiseQ:0.7,amRate:0,amDepth:0,sub:0.25,peak:0.42},dog:{wave:"sawtooth",formants:[750,1250],formantQ:4,lowpass:2800,noise:0.55,noiseType:"bandpass",noiseFreq:1100,noiseQ:0.6,amRate:0,amDepth:0,sub:0.4,peak:0.5},frog:{wave:"square",formants:[520,1050],formantQ:5,lowpass:1400,noise:0.12,noiseType:"bandpass",noiseFreq:700,noiseQ:0.8,amRate:26,amDepth:0.75,sub:0.3,peak:0.42},cow:{wave:"sawtooth",formants:[420,920],formantQ:5,lowpass:1300,noise:0.08,noiseType:"bandpass",noiseFreq:900,noiseQ:0.7,amRate:7,amDepth:0.25,sub:0.45,peak:0.46},duck:{wave:"sawtooth",formants:[620,1850],formantQ:9,lowpass:3000,noise:0.3,noiseType:"bandpass",noiseFreq:1600,noiseQ:1,amRate:0,amDepth:0,sub:0.2,peak:0.44},pig:{wave:"sawtooth",formants:[460,1450],formantQ:10,lowpass:2200,noise:0.28,noiseType:"bandpass",noiseFreq:900,noiseQ:0.9,amRate:19,amDepth:0.55,sub:0.5,peak:0.5},sheep:{wave:"sawtooth",formants:[720,1850],formantQ:7,lowpass:3000,noise:0.14,noiseType:"bandpass",noiseFreq:2400,noiseQ:0.8,amRate:23,amDepth:0.68,sub:0.25,peak:0.44},rooster:{wave:"sawtooth",formants:[1050,2600],formantQ:6,lowpass:4200,noise:0.3,noiseType:"bandpass",noiseFreq:2800,noiseQ:0.7,amRate:31,amDepth:0.32,sub:0.2,peak:0.46},hiccup:{wave:"square",formants:[620,1550],formantQ:6,lowpass:2600,noise:0.25,noiseType:"bandpass",noiseFreq:1400,noiseQ:0.8,amRate:0,amDepth:0,sub:0.3,peak:0.44},robot:{wave:"square",formants:[700,1200],formantQ:3,lowpass:2400,noise:0.05,noiseType:"bandpass",noiseFreq:2000,noiseQ:1,amRate:52,amDepth:0.85,sub:0.2,peak:0.4},fart:{wave:"sawtooth",formants:null,formantQ:1,lowpass:520,noise:1,noiseType:"lowpass",noiseFreq:620,noiseQ:0.7,amRate:29,amDepth:0.72,sub:0.7,peak:0.55},sneeze:{wave:"sawtooth",formants:[800,1900],formantQ:5,lowpass:3800,noise:0.95,noiseType:"highpass",noiseFreq:1400,noiseQ:0.7,amRate:0,amDepth:0,sub:0.15,peak:0.5},noodle:{wave:"sine",formants:null,formantQ:1,lowpass:3000,noise:0.95,noiseType:"bandpass",noiseFreq:1100,noiseQ:2.2,amRate:15,amDepth:0.5,sub:0.05,peak:0.48},snore:{wave:"sawtooth",formants:[380,850],formantQ:5,lowpass:650,noise:0.5,noiseType:"lowpass",noiseFreq:480,noiseQ:0.7,amRate:12,amDepth:0.8,sub:0.6,peak:0.5},echo:{wave:"sawtooth",formants:[730,1090],formantQ:5,lowpass:2600,noise:0.06,noiseType:"bandpass",noiseFreq:3000,noiseQ:0.7,amRate:0,amDepth:0,sub:0.3,peak:0.46}};function st(e,t,n,r){let a=t.recipe??"cat";if(a==="siren"){let i=T(e.createOscillator());i.type="sine";let l=T(e.createOscillator());l.type="triangle";let p=e.createGain();p.gain.value=0.18;let v=120;for(let w=0;w<=v;w++){let y=w/v,A=M(t.baseFreq,Q(t,y));if(w===0)i.frequency.setValueAtTime(A,r),l.frequency.setValueAtTime(A*2,r);else i.frequency.linearRampToValueAtTime(A,r+y*t.duration),l.frequency.linearRampToValueAtTime(A*2,r+y*t.duration)}let b=oe(e,t,r,0.34);i.connect(b),l.connect(p).connect(b),F(b,n),i.start(r),l.start(r),i.stop(r+t.duration+0.15),l.stop(r+t.duration+0.15);return}if(a==="bell"){for(let[i,l,p]of t.notes??[]){let v=M(t.baseFreq,p),b=r+i,w=T(e.createOscillator());w.frequency.value=v;let y=T(e.createOscillator());y.frequency.value=v*2.76;let A=e.createGain();A.gain.setValueAtTime(v*1.8,b),A.gain.exponentialRampToValueAtTime(v*0.05,b+l),y.connect(A).connect(w.frequency);let S=e.createGain();S.gain.setValueAtTime(0.42,b),S.gain.exponentialRampToValueAtTime(0.001,b+l+0.35),w.connect(S),F(S,n),w.start(b),y.start(b),w.stop(b+l+0.45),y.stop(b+l+0.45)}return}if(a==="bounce"){for(let[i,l]of t.segments){let p=r+i*t.duration,v=Math.max(0.09,(l-i)*t.duration),b=Q(t,i),w=T(e.createOscillator());w.type="sine",w.frequency.setValueAtTime(M(t.baseFreq,b+5),p),w.frequency.exponentialRampToValueAtTime(M(t.baseFreq,b-4),p+v);let y=T(e.createBufferSource());y.buffer=W(e),y.loop=!0;let A=e.createBiquadFilter();A.type="lowpass",A.frequency.value=420;let S=e.createGain();S.gain.setValueAtTime(0.22,p),S.gain.exponentialRampToValueAtTime(0.001,p+0.07),y.connect(A).connect(S),F(S,n);let C=e.createGain();C.gain.setValueAtTime(0.5,p),C.gain.exponentialRampToValueAtTime(0.001,p+v+0.06),w.connect(C),F(C,n),w.start(p),y.start(p),w.stop(p+v+0.1),y.stop(p+0.12)}return}if(a==="bird"){let i=T(e.createOscillator());i.type="sine";let l=T(e.createOscillator());l.frequency.value=28;let p=e.createGain();p.gain.value=t.baseFreq*0.14,l.connect(p).connect(i.frequency);let v=120;for(let w=0;w<=v;w++){let y=w/v,A=M(t.baseFreq,Q(t,y));if(w===0)i.frequency.setValueAtTime(A,r);else i.frequency.linearRampToValueAtTime(A,r+y*t.duration)}let b=oe(e,t,r,0.3);i.connect(b),F(b,n),i.start(r),l.start(r),i.stop(r+t.duration+0.15),l.stop(r+t.duration+0.15);return}let o=Se[a]??Se.cat,c=T(e.createOscillator());c.type=o.wave;let u=T(e.createOscillator());u.type="sine";let s=e.createGain();s.gain.value=o.sub;let m=140;for(let i=0;i<=m;i++){let l=i/m,p=a==="fart"||a==="pig"?(Math.random()-0.5)*1.6:0,v=M(t.baseFreq,Q(t,l)+p);if(i===0)c.frequency.setValueAtTime(v,r),u.frequency.setValueAtTime(v/2,r);else c.frequency.linearRampToValueAtTime(v,r+l*t.duration),u.frequency.linearRampToValueAtTime(v/2,r+l*t.duration)}let h=e.createGain();if(o.formants){for(let[p,v]of o.formants.entries()){let b=e.createBiquadFilter();b.type="bandpass",b.frequency.value=v,b.Q.value=o.formantQ;let w=e.createGain();w.gain.value=p===0?0.95:0.55,c.connect(b).connect(w).connect(h),u.connect(s).connect(b)}let i=e.createBiquadFilter();i.type="lowpass",i.frequency.value=o.lowpass;let l=e.createGain();l.gain.value=0.3,c.connect(i).connect(l).connect(h)}else{let i=e.createBiquadFilter();i.type="lowpass",i.frequency.value=o.lowpass,c.connect(i).connect(h),u.connect(s).connect(i)}if(o.noise>0){let i=T(e.createBufferSource());i.buffer=W(e),i.loop=!0;let l=e.createBiquadFilter();l.type=o.noiseType,l.Q.value=o.noiseQ;for(let v=0;v<=40;v++){let b=v/40,w=Q(t,b),y=o.noiseFreq*Math.pow(2,w/18);if(v===0)l.frequency.setValueAtTime(y,r);else l.frequency.linearRampToValueAtTime(y,r+b*t.duration)}let p=e.createGain();p.gain.value=o.noise*0.5,i.connect(l).connect(p).connect(h),i.start(r),i.stop(r+t.duration+0.15)}let d=e.createGain();if(d.gain.value=1-o.amDepth/2,o.amRate>0&&o.amDepth>0){let i=T(e.createOscillator());if(i.type=a==="fart"||a==="snore"?"triangle":"sine",i.frequency.setValueAtTime(o.amRate,r),a==="fart")i.frequency.linearRampToValueAtTime(o.amRate*0.55,r+t.duration);let l=e.createGain();l.gain.value=o.amDepth/2,i.connect(l).connect(d.gain),i.start(r),i.stop(r+t.duration+0.15)}let f=oe(e,t,r,o.peak);if(h.connect(d).connect(f),F(f,n),a==="echo"){let i=e.createDelay(1);i.delayTime.value=0.27;let l=e.createGain();l.gain.value=0.34;let p=e.createGain();p.gain.value=0.4,f.connect(i).connect(l).connect(i),i.connect(p),F(p,n)}c.start(r),u.start(r),c.stop(r+t.duration+0.15),u.stop(r+t.duration+0.15)}function Be(e){if(le(),e.kind==="tts"&&e.tts){if(!("speechSynthesis"in window))return-1;let o=new SpeechSynthesisUtterance(e.tts.text);o.lang="zh-CN",o.pitch=e.tts.pitch,o.rate=e.tts.rate,o.volume=1;let u=window.speechSynthesis.getVoices().find((s)=>s.lang.toLowerCase().startsWith("zh"));if(u)o.voice=u;return window.speechSynthesis.speak(o),e.duration}let t=ue(),n=t.currentTime+0.06,r=e.accomp==="orchestra"||e.recipe==="echo"?0.32:e.cat==="singing"?0.22:0.14,a=et(t,r);if(e.recipe==="voice"||e.cat==="singing"){if(e.kind==="melody"&&e.notes)nt(t,e,a,n);else tt(t,e,a,n);it(t,e,a,n)}else st(t,e,a,n);return e.duration}function Ge(e,t){let n=0;for(let s=0;s<e.length;s++)n+=(e[s]??0)*(e[s]??0);if(n=Math.sqrt(n/e.length),n<0.012)return null;let r=Math.floor(t/1800),a=Math.min(Math.floor(t/60),e.length-1),o=[],c=0;for(let s=r;s<=a;s++){let m=0,h=0,d=0,f=e.length-s;for(let p=0;p<f;p++){let v=e[p]??0,b=e[p+s]??0;m+=v*b,h+=v*v,d+=b*b}let i=Math.sqrt(h*d),l=i>0?m/i:0;if(o.push(l),l>c)c=l}if(c<0.55)return null;let u=-1;for(let s=1;s<o.length-1;s++){let m=o[s]??0;if(m>=c-0.04&&m>=(o[s-1]??0)&&m>=(o[s+1]??0)){u=r+s;break}}if(u<=0){let s=o.indexOf(c);u=r+s}return t/u}var k=(e)=>Math.max(0,Math.min(100,e));function qe(e){if(e.length===0)return 0;let t=[...e].sort((r,a)=>r-a),n=Math.floor(t.length/2);return t.length%2?t[n]??0:((t[n-1]??0)+(t[n]??0))/2}function Re(e,t,n){if(t)return"麦克风都听困了，下次出声呀";if(e>=92)return"原声本人来了，鉴定完毕";if(e>=82)return"这波模仿，闭眼都分不清";if(e>=70)return"有内味儿了，朋友已经笑出声";if(e>=55)return"灵魂在模仿，嗓子在放假";if(e>=40)return n.cat==="singing"?"调子在跑，你在后面追":"方向对了，细节全靠想象";if(e>=25)return"这是模仿的远房亲戚";return"原声听完连夜搬家了"}function Ce(e,t){let n=e.reduce((g,x)=>Math.max(g,x.rms),0),r=Math.max(0.018,n*0.16),a=e.filter((g)=>g.rms>=r),o=a.length*0.05;if(n<0.03||a.length<5){let g=Math.round(Math.min(8,n*160));return{score:g,pitchScore:g,rhythmScore:g,powerScore:Math.round(k(n*300)),durationScore:Math.round(k(o*12)),comment:Re(g,!0,t),silent:!0,voicedSeconds:o}}let c=a[0]?.t??0,u=a[a.length-1]?.t??c,s=Math.max(0.2,u-c+0.05),m=(g)=>Math.max(0,Math.min(1,(g-c)/s)),h=s/t.duration,d=k(100*Math.exp(-Math.abs(Math.log(h))*1.15)),f=a.filter((g)=>g.pitch!==null&&g.pitch>=55&&g.pitch<=2000),i;if(f.length<4)i=t.noiseBased?68:22;else{let g=f.map((q)=>12*Math.log2(q.pitch/440)),x=qe(g),V=(q)=>Q(t,q),X=qe(Array.from({length:41},(q,B)=>V(B/40))),ge=0,O=0,ve=0,Z=0,L=0;for(let q=0;q<40;q++){let B=q/39,G=null;for(let te=0;te<f.length;te++){let Ze=f[te],Te=Math.abs(m(Ze.t)-B);if(!G||Te<G.d)G={d:Te,semi:(g[te]??0)-x}}if(!G||G.d>0.09)continue;let ee=V(B)-X;ge+=Math.min(12,Math.abs(G.semi-ee)),ve+=G.semi*ee,Z+=G.semi*G.semi,L+=ee*ee,O++}let He=O?ge/O:6,We=k(100-He*15),Je=Z>0.01&&L>0.01?ve/Math.sqrt(Z*L):L<=0.01?0.7:0,Ke=k((Je*0.5+0.5)*100),we=100;if(t.cat==="singing"&&!t.noiseBased){let q=440*Math.pow(2,x/12),B=Math.abs(12*Math.log2(q/t.baseFreq))%12;if(B>6)B=12-B;we=k(100-B*13)}i=k(We*0.55+Ke*0.25+we*0.2);let Xe=O?Math.sqrt(Z/O):0,ye=O?Math.sqrt(L/O):0;if(ye>1.2){let q=Math.min(1,Xe/ye);i=k(i*(0.42+0.58*q))}}let l=50,p=[],v=[];for(let g=0;g<l;g++){let x=g/(l-1),V=0;for(let X of e)if(Math.abs(m(X.t)-x)<=1/l)V=Math.max(V,X.rms);p.push(n>0?V/n:0),v.push(_(t,x))}let b=0,w=0,y=0,A=0,S=p.reduce((g,x)=>g+x,0)/l,C=v.reduce((g,x)=>g+x,0)/l;for(let g=0;g<l;g++){let x=p[g]??0,V=v[g]??0;b+=Math.abs(x-V),w+=(x-S)*(V-C),y+=(x-S)*(x-S),A+=(V-C)*(V-C)}b/=l;let Ie=y>0.001&&A>0.001?w/Math.sqrt(y*A):0,J=k((1-b)*55+(Ie*0.5+0.5)*45),pe=Math.sqrt(A/l),Le=Math.sqrt(y/l);if(pe>0.16){let g=Math.min(1,Le/pe);J=k(J*(0.55+0.45*g))}let D=a.map((g)=>g.rms).sort((g,x)=>g-x),P=D.reduce((g,x)=>g+x,0)/D.length,fe=D[Math.floor(D.length*0.9)]??P,_e=D[Math.floor(D.length*0.4)]??P,je=P<0.05?k(P*1400):P<=0.38?100:k(100-(P-0.38)*160),Ye=k((fe-_e)/Math.max(0.05,fe)*160),he=k(je*0.72+Ye*0.28),K=t.noiseBased?{pitch:0.08,rhythm:0.48,power:0.22,duration:0.22}:t.cat==="singing"?{pitch:0.5,rhythm:0.2,power:0.12,duration:0.18}:t.cat==="voice"?{pitch:0.34,rhythm:0.3,power:0.14,duration:0.22}:{pitch:0.36,rhythm:0.34,power:0.14,duration:0.16},be=Math.round(k(i*K.pitch+J*K.rhythm+he*K.power+d*K.duration));return{score:be,pitchScore:Math.round(i),rhythmScore:Math.round(J),powerScore:Math.round(he),durationScore:Math.round(d),comment:Re(be,!1,t),silent:!1,voicedSeconds:Math.round(o*10)/10}}var ae={status:"idle",errorName:""},z=null,me=new Set;function R(e){ae=e,me.forEach((t)=>t())}function De(e){return me.add(e),()=>me.delete(e)}function Pe(){return ae}function I(){return z&&z.active?z:null}function N(){try{return window.self!==window.top}catch{return!0}}function Ue(){return typeof navigator<"u"&&!!navigator.mediaDevices?.getUserMedia}function de(){try{let e=document.permissionsPolicy??document.featurePolicy;if(e?.allowsFeature)return!e.allowsFeature("microphone")}catch{}return!1}function Oe(e){let t=e instanceof DOMException?e.name:"";if(t==="NotFoundError"||t==="OverconstrainedError")return"notfound";if(t==="NotReadableError"||t==="AbortError")return"occupied";if(t==="SecurityError")return"blocked";if(t==="NotAllowedError"){if(de()||N())return"blocked";return"denied"}return"error"}function Ee(e){return z=e,e.getTracks().forEach((t)=>{t.onended=()=>{if(z===e)z=null,R({status:"idle",errorName:""})}}),R({status:"granted",errorName:""}),e}function re(){let e=I();if(e){if(ae.status!=="granted")R({status:"granted",errorName:""});return Promise.resolve(e)}if(!Ue())return R({status:N()||!window.isSecureContext?"blocked":"unsupported",errorName:"Unsupported"}),Promise.resolve(null);if(de())return R({status:"blocked",errorName:"PermissionsPolicy"}),Promise.resolve(null);return R({status:"requesting",errorName:""}),navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!1,noiseSuppression:!1,autoGainControl:!0}}).then(Ee).catch((n)=>{let r=n instanceof DOMException?n.name:"";if(r==="OverconstrainedError")return navigator.mediaDevices.getUserMedia({audio:!0}).then(Ee).catch((a)=>(R({status:Oe(a),errorName:a instanceof DOMException?a.name:""}),null));return R({status:Oe(n),errorName:r}),null})}var Ne=!1;function ze(){if(Ne)return;if(Ne=!0,!Ue()){R({status:N()||!window.isSecureContext?"blocked":"unsupported",errorName:"Unsupported"});return}if(de()){R({status:"blocked",errorName:"PermissionsPolicy"});return}try{navigator.permissions.query({name:"microphone"}).then((e)=>{if(e.state==="granted"&&!I())re();else if(e.state==="denied"&&ae.status==="idle")R({status:N()?"blocked":"denied",errorName:"NotAllowedError"});e.onchange=()=>{if(e.state==="granted"&&!I())re();if(e.state==="denied"&&!I())R({status:N()?"blocked":"denied",errorName:"NotAllowedError"})}}).catch(()=>{})}catch{}}window.Core={QUESTIONS:U,CATEGORY_LABEL:Ae,questionById:xe,questionsFor:Me,targetSemiAt:Q,targetEnvAt:_,playTarget:Be,stopTargetSpeech:le,analyzeRecording:Ce,detectPitch:Ge,audioCtx:ue,requestMic:re,getMicStream:I,getMicState:Pe,subscribeMic:De,probeMicPermission:ze,inEmbeddedFrame:N};})();
+
+</script>
+<script>
+"use strict";
+var C = window.Core;
+/* 补充题目（与原题库同分类，合成配方复用多层合成引擎） */
+C.QUESTIONS.push(
+ {id:"f11",cat:"funny",title:"婴儿哇哇哭",desc:"扯着嗓子哇哇大哭，越哭越委屈",line:"哇——哇啊——哇——！",duration:3.0,baseFreq:760,wave:"sawtooth",contour:[[0,-2],[0.2,6],[0.38,-3],[0.55,-2],[0.78,8],[1,-4]],segments:[[0,0.4],[0.48,1]],kind:"contour",recipe:"voice",vowel:"ah",vibrato:0.5,hint:"音调抬高、拖长哭腔，中间抽一口气再哭"},
+ {id:"f12",cat:"funny",title:"老人连环咳嗽",desc:"咳咳咳停不下来，最后清清嗓子",line:"咳！咳咳！咳——嗯哼。",duration:2.8,baseFreq:190,wave:"sawtooth",contour:[[0,4],[0.12,-2],[0.28,5],[0.4,-2],[0.52,6],[0.66,-3],[0.85,0],[1,-4]],segments:[[0,0.14],[0.24,0.36],[0.42,0.54],[0.6,0.78],[0.84,1]],kind:"bursts",recipe:"dog",noiseBased:true,hint:"每声咳嗽短促用力，最后一声拖长清嗓"},
+ {id:"f13",cat:"funny",title:"摩托车发动",desc:"突突突打火，轰油门冲出去",line:"突、突、突突突——轰——！",duration:3.2,baseFreq:85,wave:"sawtooth",contour:[[0,0],[0.15,-3],[0.3,2],[0.45,-2],[0.62,6],[0.8,11],[1,7]],segments:[[0,0.12],[0.2,0.32],[0.4,0.52],[0.6,1]],kind:"bursts",recipe:"fart",noiseBased:true,hint:"嘴唇颤出低沉突突声，最后轰地一下把音调顶上去"},
+ {id:"a10",cat:"animal",title:"老虎低吼",desc:"喉咙深处滚出来的低吼",line:"吼——吼呜——",duration:3.0,baseFreq:120,wave:"sawtooth",contour:[[0,-2],[0.3,3],[0.5,-1],[0.62,0],[0.85,4],[1,-3]],segments:[[0,0.48],[0.56,1]],kind:"contour",recipe:"snore",noiseBased:true,hint:"声音压到最低、喉咙里滚，气势要足"}
+);
+
+var $ = function(s){return document.querySelector(s);};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
+function uid(){return "p"+Math.random().toString(36).slice(2,9);}
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},3400);}
+
+/* ---------- 全局状态 ---------- */
+var mode=null;            /* host | guest | single | local */
+var meId=uid(), myName="";
+var G=null;               /* 游戏状态（房主权威） */
+var peer=null, hostConn=null, guestConns={};
+var roomCode="";
+var selRounds=5, selCat="mix";
+var myResult=null, myResultRound=0, recUrl=null;
+var localTurn=0, localVoteTurn=0;
+var peerLibPromise=null;
+
+function newGame(players){
+  return {phase:"lobby",players:players,settings:{rounds:selRounds,cat:selCat},
+    round:0,questionId:null,submissions:{},votes:{},used:[],settledRound:0};
+}
+function playerById(id){return G?G.players.find(function(p){return p.id===id;}):null;}
+function eligible(p){return p.connected!==false && (p.joinedRound||1)<=G.round;}
+function curQ(){return G&&G.questionId?C.questionById(G.questionId):null;}
+
+/* ---------- 麦克风 ---------- */
+var meterAnalyser=null, meterStream=null;
+function micStatusText(st){
+  return {idle:"还没开启，点上面按钮就会弹出授权",requesting:"正在等你在弹窗里点「允许」…",
+    granted:"麦克风已开启，说话看音量条会动",denied:"授权被拒绝了，按下面步骤打开后重试",
+    notfound:"没找到麦克风设备，检查一下耳机/设备",blocked:"当前页面不允许开麦克风，按下面步骤换个打开方式",
+    occupied:"麦克风被其他应用占用，先关掉占用它的应用",unsupported:"这个浏览器不支持麦克风，换 Chrome 或 Safari 试试",
+    error:"开启失败，再点一次试试"}[st]||"";
+}
+function micHelpHTML(st){
+  if(st==="denied")return "<ol><li>点浏览器地址栏旁边的图标（锁 / 大小 / 设置）</li><li>找到「麦克风」改成「允许」</li><li>刷新页面，再点「开启麦克风」</li></ol>";
+  if(st==="blocked")return "<ol><li>这个页面现在嵌在应用里，系统不让它弹授权</li><li>用普通链接在浏览器里打开这个游戏（点链接直接进，不用复制粘贴）</li><li>打开后点「开启麦克风」，弹窗里点「允许」</li></ol>";
+  if(st==="notfound")return "<ol><li>确认手机/电脑有麦克风，耳机插好</li><li>关掉可能占用麦克风的通话应用</li><li>再点一次「开启麦克风」</li></ol>";
+  if(st==="occupied")return "<ol><li>先挂断/关掉正在用麦克风的通话或录音应用</li><li>再点一次「开启麦克风」</li></ol>";
+  if(st==="unsupported"||st==="error")return "<ol><li>换 Chrome 或 Safari 打开这个链接</li><li>再点「开启麦克风」并允许授权</li></ol>";
+  return "";
+}
+function refreshMicUI(){
+  var st=C.getMicState().status;
+  var btn=$("#micBtn"), status=$("#micStatus"), help=$("#micHelp");
+  btn.textContent = st==="granted" ? "麦克风已开启 ✓" : (st==="requesting" ? "等待授权…" : "开启麦克风");
+  btn.classList.toggle("on", st==="granted");
+  status.textContent=micStatusText(st);
+  var h=micHelpHTML(st);
+  help.innerHTML=h; help.style.display=h?"block":"none";
+  var stream=C.getMicStream();
+  if(stream && stream!==meterStream){
+    meterStream=stream;
+    try{var ac=C.audioCtx();var src=ac.createMediaStreamSource(stream);
+      meterAnalyser=ac.createAnalyser();meterAnalyser.fftSize=1024;src.connect(meterAnalyser);}catch(e){}
+  }
+  if(!stream){meterStream=null;meterAnalyser=null;$("#micMeterFill").style.width="0%";}
+}
+function meterLoop(){
+  if(meterAnalyser){
+    var buf=new Float32Array(meterAnalyser.fftSize);
+    meterAnalyser.getFloatTimeDomainData(buf);
+    var sum=0;for(var i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
+    var rms=Math.sqrt(sum/buf.length);
+    $("#micMeterFill").style.width=Math.min(100,rms*260)+"%";
+  }
+  requestAnimationFrame(meterLoop);
+}
+$("#micBtn").addEventListener("click",function(){
+  var p=C.requestMic(); /* 第一件事直接请求，触发系统授权弹窗 */
+  p.then(function(s){refreshMicUI();if(s)toast("麦克风开好啦，可以开始玩了");});
+});
+C.subscribeMic(refreshMicUI);
+C.probeMicPermission();
+refreshMicUI(); meterLoop();
+
+/* ---------- PeerJS 加载（双 CDN 兜底） ---------- */
+function loadPeerLib(){
+  if(window.Peer)return Promise.resolve(window.Peer);
+  if(peerLibPromise)return peerLibPromise;
+  var urls=["https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js",
+            "https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"];
+  peerLibPromise=new Promise(function(resolve,reject){
+    var i=0;
+    (function tryNext(){
+      if(i>=urls.length){peerLibPromise=null;reject(new Error("load-failed"));return;}
+      var s=document.createElement("script");s.src=urls[i++];
+      s.onload=function(){window.Peer?resolve(window.Peer):tryNext();};
+      s.onerror=function(){s.remove();tryNext();};
+      document.head.appendChild(s);
+    })();
+  });
+  return peerLibPromise;
+}
+function netFail(msg){toast(msg);renderHome(msg);}
+
+/* ---------- 联机：房主 ---------- */
+function makeCode(){
+  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",s="";
+  for(var i=0;i<6;i++)s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function createRoom(){
+  myName=readName(); if(!myName)return;
+  toast("正在创建房间…");
+  loadPeerLib().then(function(Peer){
+    var attempts=0;
+    (function attempt(){
+      roomCode=makeCode();
+      peer=new Peer("pei-yin-"+roomCode);
+      peer.on("open",function(){
+        mode="host"; meId="host";
+        G=newGame([{id:"host",name:myName,total:0,scores:[],funny:0,connected:true,joinedRound:1,isHost:true}]);
+        render();
+      });
+      peer.on("connection",function(conn){hostAccept(conn);});
+      peer.on("error",function(err){
+        if(err.type==="unavailable-id"&&attempts<5){attempts++;try{peer.destroy();}catch(e){}attempt();return;}
+        if(mode!=="host")netFail("联机服务连不上（"+err.type+"），先玩单人练习或同设备模式吧");
+      });
+    })();
+  }).catch(function(){netFail("联机组件加载失败，检查网络后重试；也可以先玩单人练习");});
+}
+function hostAccept(conn){
+  conn.on("open",function(){guestConns[conn.peer]=conn;});
+  conn.on("data",function(msg){
+    if(!msg||!G)return;
+    if(msg.type==="join"){
+      var existing=playerById(conn.peer);
+      if(!existing){
+        if(G.players.length>=8){conn.send({type:"error",text:"房间满了（最多8人）"});return;}
+        var jr=(G.phase==="round"||G.phase==="results")?G.round+1:Math.max(1,G.round);
+        G.players.push({id:conn.peer,name:String(msg.name||"朋友").slice(0,12),total:0,scores:[],funny:0,connected:true,joinedRound:jr});
+        toast(msg.name+" 进房间啦");
+      }else{existing.connected=true;if(msg.name)existing.name=String(msg.name).slice(0,12);}
+      guestConns[conn.peer]=conn;
+      conn.send({type:"welcome",id:conn.peer,code:roomCode});
+      broadcast(); render();
+    }else if(msg.type==="submit"){
+      applySubmit(conn.peer,msg.result);
+    }else if(msg.type==="vote"){
+      applyVote(conn.peer,msg.target);
+    }
+  });
+  conn.on("close",function(){
+    delete guestConns[conn.peer];
+    var p=playerById(conn.peer);
+    if(p){p.connected=false;toast(p.name+" 掉线了，不影响继续玩");checkSettle();broadcast();render();}
+  });
+  conn.on("error",function(){});
+}
+function broadcast(){
+  if(mode!=="host")return;
+  Object.keys(guestConns).forEach(function(k){
+    try{guestConns[k].send({type:"state",state:G});}catch(e){}
+  });
+}
+
+/* ---------- 联机：客人 ---------- */
+function joinRoom(){
+  myName=readName(); if(!myName)return;
+  var code=($("#joinCode").value||"").trim().toUpperCase();
+  if(code.length!==6){toast("房间码是6位，检查一下再输");return;}
+  toast("正在连接房间 "+code+" …");
+  loadPeerLib().then(function(Peer){
+    peer=new Peer();
+    var settled=false;
+    var timer=setTimeout(function(){
+      if(!settled){settled=true;netFail("连不上房间：确认房主已建好房间、房间码没输错，再试一次");}
+    },14000);
+    peer.on("open",function(){
+      hostConn=peer.connect("pei-yin-"+code,{reliable:true});
+      hostConn.on("open",function(){hostConn.send({type:"join",name:myName});});
+      hostConn.on("data",function(msg){
+        if(msg.type==="welcome"){settled=true;clearTimeout(timer);mode="guest";meId=msg.id;roomCode=msg.code||code;toast("进房间啦，等房主开始");}
+        else if(msg.type==="state"){
+          var prevRound=G?G.round:0, prevPhase=G?G.phase:"";
+          G=msg.state;
+          if(G.round!==prevRound||(G.phase==="round"&&prevPhase!=="round")){myResult=null;recUrl=null;}
+          render();
+        }
+        else if(msg.type==="error"){settled=true;clearTimeout(timer);netFail(msg.text);}
+      });
+      hostConn.on("close",function(){
+        if(mode==="guest"){mode=null;G=null;netFail("和房主断开了连接，重新输入房间码加入吧");}
+      });
+      hostConn.on("error",function(){});
+    });
+    peer.on("error",function(err){
+      if(settled)return; settled=true; clearTimeout(timer);
+      if(err.type==="peer-unavailable")netFail("找不到这个房间：房主可能还没建好，或房间码输错了");
+      else netFail("联机服务连不上（"+err.type+"），稍后再试，或先玩单人练习");
+    });
+  }).catch(function(){netFail("联机组件加载失败，检查网络后重试；也可以先玩单人练习");});
+}
+
+/* ---------- 游戏流程（房主/单人/同设备本地执行） ---------- */
+function pickQuestion(){
+  var pool=C.questionsFor(G.settings.cat);
+  var fresh=pool.filter(function(q){return G.used.indexOf(q.id)<0;});
+  if(!fresh.length){G.used=[];fresh=pool;}
+  var q=fresh[Math.floor(Math.random()*fresh.length)];
+  G.used.push(q.id);
+  return q.id;
+}
+function startGame(){
+  G.settings={rounds:selRounds,cat:selCat};
+  G.players.forEach(function(p){p.total=0;p.scores=[];p.funny=0;if(!p.joinedRound)p.joinedRound=1;});
+  G.used=[];G.round=1;G.settledRound=0;
+  beginRound();
+}
+function beginRound(){
+  G.phase="round";G.submissions={};G.votes={};
+  G.questionId=pickQuestion();
+  myResult=null;recUrl=null;localTurn=0;localVoteTurn=0;
+  broadcast();render();
+}
+function applySubmit(pid,result){
+  if(!G||G.phase!=="round"||!result)return;
+  var p=playerById(pid); if(!p||!eligible(p))return;
+  G.submissions[pid]=result;
+  checkSettle();broadcast();render();
+}
+function checkSettle(){
+  if(!G||G.phase!=="round")return;
+  var elig=G.players.filter(eligible);
+  if(elig.length&&elig.every(function(p){return G.submissions[p.id];}))settle();
+}
+function settle(){
+  if(G.settledRound===G.round&&G.phase==="results")return;
+  G.settledRound=G.round;G.phase="results";
+  G.players.forEach(function(p){
+    var r=G.submissions[p.id];
+    var sc=r?r.score:0;
+    p.scores[G.round-1]=r?sc:null;
+    if(eligible(p)||r)p.total+=sc;
+  });
+}
+function applyVote(voter,target){
+  if(!G||G.phase!=="results"||voter===target||G.votes[voter])return;
+  var t=playerById(target); if(!t)return;
+  G.votes[voter]=target;t.funny+=1;
+  broadcast();render();
+}
+function nextRound(){
+  if(G.round>=G.settings.rounds){G.phase="final";broadcast();render();return;}
+  G.round+=1;beginRound();
+}
+function playAgain(){
+  G.phase="lobby";G.round=0;G.questionId=null;G.submissions={};G.votes={};G.used=[];G.settledRound=0;
+  G.players.forEach(function(p){p.total=0;p.scores=[];p.funny=0;p.joinedRound=1;});
+  broadcast();render();
+}
+function leaveGame(){
+  try{if(hostConn)hostConn.close();}catch(e){}
+  Object.keys(guestConns).forEach(function(k){try{guestConns[k].close();}catch(e){}});
+  try{if(peer)peer.destroy();}catch(e){}
+  peer=null;hostConn=null;guestConns={};mode=null;G=null;myResult=null;
+  renderHome();
+}
+
+/* ---------- 录音 ---------- */
+var recording=false,recSamples=[],recStart=0,recTimer=null,mediaRec=null,recChunks=[],recAnalyser=null;
+function startRecording(done){
+  var stream=C.getMicStream();
+  if(!stream){toast("先点最上面的「开启麦克风」");return;}
+  C.stopTargetSpeech();
+  var ac=C.audioCtx();
+  if(!recAnalyser||recAnalyser._stream!==stream){
+    var src=ac.createMediaStreamSource(stream);
+    recAnalyser=ac.createAnalyser();recAnalyser.fftSize=2048;recAnalyser._stream=stream;
+    src.connect(recAnalyser);
+  }
+  recSamples=[];recChunks=[];recording=true;recStart=performance.now();
+  try{
+    mediaRec=new MediaRecorder(stream);
+    mediaRec.ondataavailable=function(e){if(e.data.size)recChunks.push(e.data);};
+    mediaRec.onstop=function(){
+      if(recChunks.length){if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(new Blob(recChunks,{type:mediaRec.mimeType||"audio/webm"}));}
+      finishRecording(done);
+    };
+    mediaRec.start();
+  }catch(e){mediaRec=null;}
+  var q=curQ(),maxMs=(q.duration+2.5)*1000;
+  var buf=new Float32Array(recAnalyser.fftSize);
+  recTimer=setInterval(function(){
+    recAnalyser.getFloatTimeDomainData(buf);
+    var sum=0;for(var i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
+    var rms=Math.sqrt(sum/buf.length);
+    var t=(performance.now()-recStart)/1000;
+    recSamples.push({t:t,rms:rms,pitch:C.detectPitch(buf,ac.sampleRate)});
+    var bar=$("#recBarFill");if(bar)bar.style.width=Math.min(100,t*1000/maxMs*100)+"%";
+    var lv=$("#recLevel");if(lv)lv.style.width=Math.min(100,rms*260)+"%";
+    if(t*1000>=maxMs)stopRecording();
+  },50);
+  render();
+}
+function stopRecording(){
+  if(!recording)return;
+  recording=false;clearInterval(recTimer);
+  if(mediaRec&&mediaRec.state!=="inactive"){try{mediaRec.stop();return;}catch(e){}}
+  finishRecording();
+}
+function finishRecording(){
+  var q=curQ();if(!q)return;
+  myResult=C.analyzeRecording(recSamples,q);
+  myResultRound=G.round;
+  render();
+}
+function submitMyResult(){
+  if(!myResult)return;
+  var payload={score:myResult.score,pitchScore:myResult.pitchScore,rhythmScore:myResult.rhythmScore,
+    powerScore:myResult.powerScore,durationScore:myResult.durationScore,comment:myResult.comment};
+  if(mode==="guest"){hostConn.send({type:"submit",result:payload});G.submissions[meId]=payload;render();}
+  else if(mode==="local"){
+    var p=G.players[localTurn];
+    G.submissions[p.id]=payload;myResult=null;recUrl=null;
+    localTurn++;
+    if(localTurn>=G.players.length){checkSettle();if(G.phase==="round")settle();}
+    render();
+  }
+  else applySubmit(meId,payload);
+}
+
+/* ---------- 渲染 ---------- */
+function readName(){
+  var v=($("#nick")?$("#nick").value:"").trim();
+  if(!v){toast("先填个昵称，朋友才认得出你");return "";}
+  return v.slice(0,12);
+}
+function settingsHTML(editable){
+  var cats=[["mix","混合"],["funny","搞笑声音"],["singing","唱歌"],["voice","配音台词"],["animal","动物拟声"]];
+  var h='<div class="setrow"><span>轮次</span><div class="chips">';
+  [3,5,8].forEach(function(n){
+    h+='<button class="chip'+(selRounds===n?" sel":"")+'" '+(editable?'data-rounds="'+n+'"':"disabled")+">"+n+"轮</button>";
+  });
+  h+='</div></div><div class="setrow"><span>题型</span><div class="chips">';
+  cats.forEach(function(c){
+    h+='<button class="chip'+(selCat===c[0]?" sel":"")+'" '+(editable?'data-cat="'+c[0]+'"':"disabled")+">"+c[1]+"</button>";
+  });
+  return h+"</div></div>";
+}
+function bindSettings(){
+  document.querySelectorAll("[data-rounds]").forEach(function(b){b.onclick=function(){selRounds=+b.dataset.rounds;render();};});
+  document.querySelectorAll("[data-cat]").forEach(function(b){b.onclick=function(){selCat=b.dataset.cat;render();};});
+}
+function playersHTML(){
+  return '<ul class="players">'+G.players.map(function(p){
+    var tag=p.isHost?"房主":(p.connected===false?"已掉线":((G.phase==="round"||G.phase==="results")&&(p.joinedRound||1)>G.round?"下一轮加入":""));
+    return "<li><span class=\"pname\">"+esc(p.name)+(p.id===meId?' <em>（你）</em>':"")+"</span>"+
+      (tag?'<span class="ptag">'+tag+"</span>":"")+
+      '<span class="pscore">'+p.total+"分</span></li>";
+  }).join("")+"</ul>";
+}
+
+function renderHome(netMsg){
+  mode=mode==="host"||mode==="guest"?mode:null;
+  if(!G){
+    $("#app").innerHTML=
+    (netMsg?'<div class="notice">'+esc(netMsg)+"</div>":"")+
+    '<section class="card"><h2>开玩</h2>'+
+    '<label class="fld">你的昵称<input id="nick" maxlength="12" placeholder="比如：小瑞" value="'+esc(myName)+'"></label>'+
+    '<button class="big primary" id="btnCreate">创建房间，喊朋友来</button>'+
+    '<div class="joinrow"><input id="joinCode" maxlength="6" placeholder="输入6位房间码" autocomplete="off">'+
+    '<button class="big" id="btnJoin">加入房间</button></div>'+
+    '<div class="altrow"><button class="big ghost" id="btnSingle">单人练习</button>'+
+    '<button class="big ghost" id="btnLocal">同设备轮流玩</button></div>'+
+    '<div id="localBox" style="display:none"><label class="fld">玩家名字（一行一个，2-8人）'+
+    '<textarea id="localNames" rows="4">玩家1\n玩家2\n玩家3</textarea></label>'+
+    '<button class="big primary" id="btnLocalStart">开始轮流大赛</button></div>'+
+    "</section>";
+    $("#btnCreate").onclick=createRoom;
+    $("#btnJoin").onclick=joinRoom;
+    $("#joinCode").addEventListener("keydown",function(e){if(e.key==="Enter")joinRoom();});
+    $("#btnSingle").onclick=function(){
+      myName=readName();if(!myName)return;
+      mode="single";meId="me";
+      G=newGame([{id:"me",name:myName,total:0,scores:[],funny:0,connected:true,joinedRound:1}]);
+      render();
+    };
+    $("#btnLocal").onclick=function(){var b=$("#localBox");b.style.display=b.style.display==="none"?"block":"none";};
+    $("#btnLocalStart").onclick=function(){
+      var names=$("#localNames").value.split("\n").map(function(s){return s.trim();}).filter(Boolean).slice(0,8);
+      if(names.length<2){toast("至少写2个玩家名字");return;}
+      mode="local";meId="local";
+      G=newGame(names.map(function(n,i){return {id:"l"+i,name:n.slice(0,12),total:0,scores:[],funny:0,connected:true,joinedRound:1};}));
+      render();
+    };
+  }else render();
+}
+
+function renderLobby(){
+  var isHostLike=mode!=="guest";
+  var h='<section class="card"><h2>'+(mode==="single"?"单人练习":mode==="local"?"同设备大赛":"房间大厅")+"</h2>";
+  if(mode==="host"||mode==="guest"){
+    h+='<div class="codebox"><span>房间码</span><strong>'+esc(roomCode)+'</strong><small>把这个游戏链接和房间码一起发给朋友，他们点开链接输码就能进（2-8人）</small></div>';
+  }
+  h+=playersHTML()+settingsHTML(isHostLike);
+  if(isHostLike){
+    var canStart=mode!=="host"||G.players.length>=1;
+    h+='<button class="big primary" id="btnStart">开始大赛（'+selRounds+"轮）</button>";
+    if(mode==="host"&&G.players.length<2)h+='<p class="hint">朋友还没进来也可以先开始，他们中途加入会从下一轮参与。</p>';
+  }else h+='<p class="waiting">等房主开始…</p>';
+  h+='<button class="linkbtn" id="btnLeave">离开</button></section>';
+  $("#app").innerHTML=h;
+  bindSettings();
+  if(isHostLike)$("#btnStart").onclick=startGame;
+  $("#btnLeave").onclick=leaveGame;
+}
+
+function drawContour(progress){
+  var cv=$("#contour");if(!cv)return;
+  var q=curQ();if(!q)return;
+  var dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;
+  var ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,w,h);
+  /* 发声段落底纹 */
+  ctx.fillStyle="rgba(45,212,191,.16)";
+  q.segments.forEach(function(s){ctx.fillRect(s[0]*w,0,(s[1]-s[0])*w,h);});
+  var semis=q.contour.map(function(c){return c[1];});
+  var lo=Math.min.apply(null,semis)-2,hi=Math.max.apply(null,semis)+2;
+  ctx.beginPath();
+  for(var i=0;i<=100;i++){
+    var t=i/100,semi=C.targetSemiAt(q,t);
+    var x=t*w,y=h-((semi-lo)/(hi-lo))*(h-16)-8;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle="#ff5d47";ctx.lineWidth=3;ctx.lineJoin="round";ctx.stroke();
+  if(progress!=null&&progress>=0&&progress<=1){
+    ctx.strokeStyle="#ffc94d";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(progress*w,0);ctx.lineTo(progress*w,h);ctx.stroke();
+  }
+}
+var playTimer=null;
+function playQuestion(){
+  var q=curQ();if(!q)return;
+  var dur=C.playTarget(q);
+  if(dur<0){toast("这个浏览器不支持语音合成，照着台词和曲线模仿吧");return;}
+  var t0=performance.now();
+  clearInterval(playTimer);
+  playTimer=setInterval(function(){
+    var p=(performance.now()-t0)/(dur*1000);
+    drawContour(Math.min(1,p));
+    if(p>=1){clearInterval(playTimer);drawContour(null);}
+  },50);
+}
+
+function scoreBars(r){
+  function bar(label,v){return '<div class="bar"><span>'+label+'</span><div class="track"><i style="width:'+v+'%"></i></div><b>'+v+"</b></div>";}
+  return bar("音调",r.pitchScore)+bar("节奏",r.rhythmScore)+bar("气势",r.powerScore)+bar("时长",r.durationScore);
+}
+
+function renderRound(){
+  var q=curQ();
+  var me=playerById(meId);
+  var myTurn=true,turnName="";
+  if(mode==="local"){var lp=G.players[localTurn];myTurn=!!lp;turnName=lp?lp.name:"";}
+  var submitted=mode==="local"?false:!!G.submissions[meId];
+  var spectate=mode!=="local"&&me&&!eligible(me);
+  var h='<section class="card"><div class="roundhead"><span>第 '+G.round+" / "+G.settings.rounds+" 轮</span>"+
+    '<span class="cat">'+esc(C.CATEGORY_LABEL[q.cat])+"</span></div>"+
+    "<h2>"+esc(q.title)+"</h2><p class=\"desc\">"+esc(q.desc)+"</p>"+
+    '<div class="line">'+esc(q.line)+"</div>"+
+    (q.emotion?'<p class="hint">情绪：'+esc(q.emotion)+"</p>":"")+
+    (q.cat==="singing"?'<p class="hint">原创唱段（风格模仿，非原曲）</p>':"")+
+    '<canvas id="contour" aria-label="原声音调曲线"></canvas>'+
+    '<p class="hint">曲线是原声的音调走向，底纹是有声音的段落。'+esc(q.hint)+"</p>"+
+    '<button class="big" id="btnPlay">听原声（可重听）</button>';
+
+  if(spectate){
+    h+='<p class="waiting">你中途加入，下一轮开始参与，先听听这道题吧。</p>';
+  }else if(submitted){
+    var r=G.submissions[meId];
+    h+='<div class="myscore"><strong>'+r.score+'</strong><span>分 · '+esc(r.comment)+"</span></div>"+scoreBars(r)+
+       '<p class="waiting">已交卷，等其他人…</p>';
+  }else if(recording){
+    h+='<div class="recbox"><div class="recdot"></div><span>录音中'+(turnName?"（"+esc(turnName)+"）":"")+'，模仿完点停止</span>'+
+       '<div class="track big-track"><i id="recLevel"></i></div>'+
+       '<div class="track"><i id="recBarFill"></i></div>'+
+       '<button class="big primary" id="btnStop">停止录音</button></div>';
+  }else if(myResult&&myResultRound===G.round){
+    h+='<div class="myscore"><strong>'+myResult.score+'</strong><span>分 · '+esc(myResult.comment)+"</span></div>"+scoreBars(myResult)+
+       (recUrl?'<audio controls src="'+recUrl+'" style="width:100%;margin:10px 0"></audio>':"")+
+       '<div class="altrow"><button class="big ghost" id="btnRedo">重录</button>'+
+       '<button class="big primary" id="btnSubmit">交卷</button></div>'+
+       '<p class="hint">录音只留在你的设备上试听，交卷只发分数。</p>';
+  }else{
+    if(mode==="local")h+='<p class="turn">轮到 <b>'+esc(turnName)+"</b> 模仿，把手机递给他/她</p>";
+    if(C.getMicState().status!=="granted")
+      h+='<button class="big primary" id="btnMic2">先开启麦克风</button>';
+    else
+      h+='<button class="big primary" id="btnRec">开始模仿录音</button>';
+  }
+
+  /* 交卷进度 */
+  h+='<ul class="players prog">'+G.players.map(function(p){
+    var st=!eligible(p)?"下一轮":(G.submissions[p.id]?"已交卷 ✓":(p.connected===false?"已掉线":"模仿中…"));
+    return "<li><span class=\"pname\">"+esc(p.name)+'</span><span class="ptag">'+st+"</span></li>";
+  }).join("")+"</ul>";
+  if(mode==="host")h+='<button class="linkbtn" id="btnEarly">不等了，提前结算本轮</button>';
+  h+='<button class="linkbtn" id="btnLeave">离开</button></section>';
+  $("#app").innerHTML=h;
+  drawContour(null);
+  $("#btnPlay").onclick=playQuestion;
+  var b;
+  if(b=$("#btnMic2"))b.onclick=function(){var p=C.requestMic();p.then(function(){refreshMicUI();render();});};
+  if(b=$("#btnRec"))b.onclick=function(){startRecording();};
+  if(b=$("#btnStop"))b.onclick=stopRecording;
+  if(b=$("#btnRedo"))b.onclick=function(){myResult=null;recUrl=null;render();};
+  if(b=$("#btnSubmit"))b.onclick=submitMyResult;
+  if(b=$("#btnEarly"))b.onclick=function(){settle();broadcast();render();};
+  $("#btnLeave").onclick=leaveGame;
+}
+
+function renderResults(){
+  var q=curQ();
+  var rows=G.players.slice().sort(function(a,b){
+    var sa=G.submissions[a.id]?G.submissions[a.id].score:-1;
+    var sb=G.submissions[b.id]?G.submissions[b.id].score:-1;
+    return sb-sa;
+  });
+  var h='<section class="card"><div class="roundhead"><span>第 '+G.round+" 轮结果</span>"+
+    '<span class="cat">'+esc(q.title)+"</span></div><ol class=\"rank\">";
+  rows.forEach(function(p,i){
+    var r=G.submissions[p.id];
+    h+="<li><span class=\"rk\">"+(i+1)+'</span><div class="rbody"><div class="rhead"><b>'+esc(p.name)+"</b>"+
+      (r?'<span class="rscore">'+r.score+"分</span>":'<span class="rscore none">未交卷</span>')+"</div>"+
+      (r?'<div class="rcomment">'+esc(r.comment)+"</div>"+scoreBars(r):"")+"</div></li>";
+  });
+  h+="</ol>";
+  /* 好笑投票 */
+  if(mode==="single"){
+    /* 单人不投票 */
+  }else if(mode==="local"){
+    if(localVoteTurn<G.players.length){
+      var voter=G.players[localVoteTurn];
+      h+='<h3>好笑投票</h3><p class="turn">轮到 <b>'+esc(voter.name)+"</b> 投：谁最搞笑？</p><div class=\"chips\">"+
+        G.players.filter(function(p){return p.id!==voter.id;}).map(function(p){
+          return '<button class="chip votebtn" data-vote="'+p.id+'">'+esc(p.name)+" 好笑+1</button>";
+        }).join("")+'</div><button class="linkbtn" id="btnSkipVote">跳过投票</button>';
+    }else h+='<p class="hint">投票完成。</p>';
+  }else{
+    var me=playerById(meId);
+    if(me&&eligible(me)&&!G.votes[meId]){
+      h+='<h3>好笑投票：谁最搞笑？</h3><div class="chips">'+
+        G.players.filter(function(p){return p.id!==meId;}).map(function(p){
+          return '<button class="chip votebtn" data-vote="'+p.id+'">'+esc(p.name)+" 好笑+1</button>";
+        }).join("")+"</div>";
+    }else if(G.votes[meId])h+='<p class="hint">你投给了 '+esc((playerById(G.votes[meId])||{}).name||"")+"。</p>";
+  }
+  if(mode!=="guest"){
+    h+='<button class="big primary" id="btnNext">'+(G.round>=G.settings.rounds?"看最终结果":"下一轮")+"</button>";
+  }else h+='<p class="waiting">等房主开下一轮…</p>';
+  h+='<button class="linkbtn" id="btnLeave">离开</button></section>';
+  $("#app").innerHTML=h;
+  document.querySelectorAll("[data-vote]").forEach(function(btn){
+    btn.onclick=function(){
+      if(mode==="local"){
+        var voter=G.players[localVoteTurn];
+        G.votes[voter.id]=btn.dataset.vote;
+        var t=playerById(btn.dataset.vote);if(t)t.funny+=1;
+        localVoteTurn++;render();
+      }else if(mode==="guest"){
+        hostConn.send({type:"vote",target:btn.dataset.vote});
+        G.votes[meId]=btn.dataset.vote;render();
+      }else applyVote(meId,btn.dataset.vote);
+    };
+  });
+  var b;
+  if(b=$("#btnSkipVote"))b.onclick=function(){localVoteTurn++;render();};
+  if(b=$("#btnNext"))b.onclick=nextRound;
+  $("#btnLeave").onclick=leaveGame;
+}
+
+function renderFinal(){
+  var rows=G.players.slice().sort(function(a,b){return b.total-a.total;});
+  var champ=rows[0];
+  var funnyKing=G.players.slice().sort(function(a,b){return b.funny-a.funny;})[0];
+  var h='<section class="card final"><p class="final-tag">总冠军</p><h2 class="champ">'+esc(champ.name)+"</h2>"+
+    '<p class="desc">总分 '+champ.total+" 分</p>"+
+    (funnyKing&&funnyKing.funny>0?'<p class="funnyking">好笑王：'+esc(funnyKing.name)+"（好笑+"+funnyKing.funny+"）</p>":"")+
+    '<div class="tablewrap"><table><thead><tr><th>玩家</th><th>总分</th><th>平均分</th><th>最佳单轮</th><th>好笑</th></tr></thead><tbody>'+
+    rows.map(function(p){
+      var played=p.scores.filter(function(s){return s!=null;});
+      var avg=played.length?Math.round(played.reduce(function(a,b){return a+b;},0)/played.length):0;
+      var best=played.length?Math.max.apply(null,played):0;
+      return "<tr><td>"+esc(p.name)+"</td><td>"+p.total+"</td><td>"+avg+"</td><td>"+best+"</td><td>"+p.funny+"</td></tr>";
+    }).join("")+"</tbody></table></div>";
+  if(mode!=="guest")h+='<button class="big primary" id="btnAgain">再来一局（保留玩家）</button>';
+  else h+='<p class="waiting">等房主决定要不要再来一局…</p>';
+  h+='<button class="linkbtn" id="btnLeave">离开</button></section>';
+  $("#app").innerHTML=h;
+  var b=$("#btnAgain");if(b)b.onclick=playAgain;
+  $("#btnLeave").onclick=leaveGame;
+}
+
+function render(){
+  if(!G){renderHome();return;}
+  if(G.phase==="lobby")renderLobby();
+  else if(G.phase==="round")renderRound();
+  else if(G.phase==="results")renderResults();
+  else if(G.phase==="final")renderFinal();
+}
+window.addEventListener("resize",function(){if(G&&G.phase==="round")drawContour(null);});
+renderHome();
+
+</script>
+</body>
+</html>
