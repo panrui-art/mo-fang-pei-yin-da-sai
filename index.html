@@ -154,7 +154,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:18px;lin
 <div class="wrap">
   <header class="marquee">
     <h1>模仿配音大赛</h1>
-    <p class="sub">1–8级难度 · 流行音乐为主 · 比谁最像</p>
+    <p class="sub">1–8级难度 · 参考现在流行的音乐 · 15秒hook副歌 · 慢下来唱清楚</p>
     <div class="steps">
       <div class="step"><b>第一步</b>点下面按钮<br>开启麦克风</div>
       <div class="step"><b>第二步</b>建房间或输码<br>喊朋友一起</div>
@@ -168,7 +168,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:18px;lin
     </div>
   </header>
   <main id="app"></main>
-  <footer>共 160 道题：流行唱歌96（每级12道专属曲目）· 电影经典片段24 · 搞笑对话16 · 古典哼唱8 · 搞笑拟声16<br>只借流行制作风格与经典场景类型，台词歌词旋律均为原创，古典为公版旋律；录音只留在你的设备上试听，联机只同步分数</footer>
+  <footer>共 160 道题：流行唱歌96（每级12首，覆盖国风大气、伤感抒情、华语大歌、抖音hook、pop-R&B、soul ballad、K-pop anthem、对唱和声、bedroom pop、City Pop、古风、拉丁律动）· 电影经典片段24 · 搞笑对话16 · 古典哼唱8 · 搞笑拟声16<br>只参考现在流行音乐的风格、速度与制作，旋律歌词均为原创副歌，古典为公版旋律；录音只留在你的设备上试听，联机只同步分数</footer>
 </div>
 <div id="toast" role="status"></div>
 <script>
@@ -211,7 +211,7 @@ function dlg(id,cat,title,scene,roleOther,otherLine,roleYou,youLine,emotion,tone
   var segments=[],contour=[],acc=0;
   phrases.forEach(function(p,i){
     var w=weights[i]/totalW;
-    var s=acc+ (i?0.012:0), e=acc+w-(i<phrases.length-1?0.012:0);
+    var s=acc+ (i?0.032:0), e=acc+w-(i<phrases.length-1?0.032:0);
     segments.push([+s.toFixed(3),+e.toFixed(3)]);
     var lift=(i%2?1.2:-0.6)+(i===phrases.length-1?1.5:0);
     var a0=arc[0]+(i?arc[2]*0.4:0), peak=arc[1]+lift, end=arc[2];
@@ -223,9 +223,10 @@ function dlg(id,cat,title,scene,roleOther,otherLine,roleYou,youLine,emotion,tone
     contour.push([+e.toFixed(3),+end.toFixed(1)]);
     acc+=w;
   });
-  var youDur=clamp(charCount(youLine)/(4.15*yRate),2.3,4.9);
-  var otherDur=clamp(charCount(otherLine)/(4.15*oRate),1.5,4.2);
-  var offset=0.85+otherDur+0.4;
+  var yR=clamp(yRate,0.82,0.9), oR=clamp(oRate,0.82,0.9);
+  var youDur=clamp(charCount(youLine)/(4.05*yR)+phrases.length*0.32,3.4,7.4);
+  var otherDur=clamp(charCount(otherLine)/(4.05*oR)+0.5,2.4,5.8);
+  var offset=0.95+otherDur+0.8;
   return {id:id,cat:cat,kind:"dialogue",title:title,scene:scene,
     roleOther:roleOther,otherLine:otherLine,roleYou:roleYou,line:youLine,
     desc:scene,emotion:emotion,hint:hint,sfx:sfx,mood:mood,
@@ -236,33 +237,48 @@ function dlg(id,cat,title,scene,roleOther,otherLine,roleYou,youLine,emotion,tone
     contour:contour,segments:segments};
 }
 /* 唱歌/古典题目：melody 为 "半音[:拍数]" 序列，歌词逐字高亮与音符对齐 */
+/* 当下流行和声进行（只借进行类型，旋律歌词原创）：
+   pop/campus/viral = 4536251；ballad/rnb/kpop/electro = vi-IV-I-V 流行小调进行；
+   princess/classical/anthem = 卡农进行 I-V-vi-iii-IV-I-IV-V；citypop = IVmaj7-III7-vi7-V7 */
 var CHORDS={
-  pop:[[0,"maj"],[7,"maj"],[9,"min"],[5,"maj"]],
-  rock:[[0,"maj"],[5,"maj"],[7,"maj"],[0,"maj"]],
+  pop:[[5,"maj"],[7,"maj"],[4,"min"],[9,"min"],[2,"min"],[7,"maj"],[0,"maj"]],
+  rock:[[0,"maj"],[5,"maj"],[9,"min"],[7,"maj"]],
   rnb:[[9,"min7"],[5,"maj7"],[0,"maj7"],[7,"7"]],
-  folk:[[0,"maj"],[5,"maj"],[0,"maj"],[7,"maj"]],
-  rap:[[0,"min"],[0,"min"],[8,"maj"],[10,"maj"]],
-  princess:[[0,"maj"],[9,"min"],[5,"maj"],[7,"maj"]],
-  gufeng:[[0,"maj"],[9,"min"],[7,"maj"],[4,"min"]],
+  folk:[[0,"maj"],[5,"maj"],[9,"min"],[7,"maj"]],
+  rap:[[9,"min"],[9,"min"],[5,"maj"],[7,"maj"]],
+  princess:[[0,"maj"],[7,"maj"],[9,"min"],[4,"min"],[5,"maj"],[0,"maj"],[5,"maj"],[7,"maj"]],
+  gufeng:[[0,"maj"],[9,"min"],[5,"maj"],[7,"maj"]],
   kids:[[0,"maj"],[5,"maj"],[7,"maj"],[0,"maj"]],
   jazz:[[2,"min7"],[7,"7"],[0,"maj7"],[9,"min7"]],
   edm:[[9,"min"],[5,"maj"],[0,"maj"],[7,"maj"]],
-  campus:[[0,"maj"],[9,"min"],[5,"maj"],[7,"maj"]],
+  campus:[[5,"maj"],[7,"maj"],[4,"min"],[9,"min"],[2,"min"],[7,"maj"],[0,"maj"]],
   ballad:[[9,"min"],[5,"maj"],[0,"maj"],[7,"maj"]],
-  anthem:[[0,"maj"],[7,"maj"],[9,"min"],[5,"maj"]],
+  anthem:[[0,"maj"],[7,"maj"],[9,"min"],[4,"min"],[5,"maj"],[0,"maj"],[5,"maj"],[7,"maj"]],
   funny:[[0,"maj"],[7,"maj"],[0,"maj"],[7,"maj"]],
   jingju:[[0,"maj"],[7,"maj"],[0,"maj"],[7,"maj"]],
   opera:[[0,"maj"],[5,"maj"],[7,"maj"],[0,"maj"]],
-  classical:[[0,"maj"],[7,"maj"],[9,"min"],[5,"maj"]],
+  classical:[[0,"maj"],[7,"maj"],[9,"min"],[4,"min"],[5,"maj"],[0,"maj"],[5,"maj"],[7,"maj"]],
   kpop:[[9,"min"],[5,"maj"],[0,"maj"],[7,"maj"]],
-  western:[[0,"maj"],[9,"min"],[5,"maj"],[7,"maj"]],
-  viral:[[0,"maj"],[7,"maj"],[9,"min"],[5,"maj"]],
+  western:[[5,"maj"],[7,"maj"],[4,"min"],[9,"min"],[2,"min"],[7,"maj"],[0,"maj"]],
+  viral:[[5,"maj"],[7,"maj"],[4,"min"],[9,"min"],[2,"min"],[7,"maj"],[0,"maj"]],
   electro:[[9,"min"],[5,"maj"],[0,"maj"],[7,"maj"]],
   indie:[[0,"maj7"],[9,"min7"],[5,"maj7"],[7,"7"]],
   synthwave:[[9,"min"],[7,"maj"],[5,"maj"],[7,"maj"]],
   dreampop:[[0,"maj7"],[4,"min7"],[5,"maj7"],[7,"7"]],
   musicalpop:[[0,"maj"],[5,"maj"],[7,"maj"],[0,"maj"]],
-  piano:[[0,"maj"],[9,"min"],[5,"maj"],[7,"maj"]]
+  citypop:[[5,"maj7"],[4,"7"],[9,"min7"],[7,"7"]],
+  piano:[[0,"maj"],[9,"min"],[5,"maj"],[7,"maj"]],
+  /* 2026年末热歌趋势参考（只借风格/速度/制作，不抄任何现红歌曲） */
+  guofeng:[[0,"maj"],[9,"min"],[5,"maj"],[7,"maj"]],
+  emo:[[9,"min"],[5,"maj"],[0,"maj"],[7,"maj"]],
+  huayu:[[5,"maj"],[7,"maj"],[4,"min"],[9,"min"]],
+  hook:[[5,"maj"],[7,"maj"],[4,"min"],[9,"min"]],
+  poprnb:[[9,"min7"],[5,"maj7"],[0,"maj7"],[7,"7"]],
+  soul:[[0,"maj7"],[9,"min7"],[2,"min7"],[7,"7"]],
+  kpopanthem:[[9,"min"],[5,"maj"],[0,"maj"],[7,"maj"]],
+  duet:[[0,"maj"],[7,"maj"],[9,"min"],[5,"maj"]],
+  bedroom:[[0,"maj7"],[4,"min7"],[5,"maj7"],[7,"7"]],
+  latin:[[9,"min7"],[2,"min7"],[7,"7"],[0,"maj7"]]
 };
 function song(id,cat,title,styleLabel,lyrics,melody,bpm,baseFreq,bandStyle,opts){
   opts=opts||{};
@@ -867,29 +883,287 @@ var LEVEL_OF={
 };
 C.QUESTIONS.forEach(function(q){if(!q.level)q.level=LEVEL_OF[q.id]||3;});
 C.LEVEL_NAMES=LEVEL_NAMES;
+
+/* ---------- 参考现在流行的音乐：96首按2026年末热歌趋势重排 ----------
+   华语：国风大气 / 伤感抒情(emo) / 华语大歌 / 抖音hook神曲；
+   全球：pop-R&B / soul ballad / K-pop anthem / 对唱和声 / bedroom pop / City Pop / 拉丁律动；另保留古风。
+   只参考风格、80-100BPM舒适区的慢速取向、四和弦进行与流行制作，
+   不抄任何现红歌曲的旋律、歌词、录音，界面不出现真实歌曲名。
+   每级12首正好覆盖12种风格各1首；先按原曲气质就近归类，缺的风格
+   从同级重复风格里挑气质最不绑定的歌补齐，保证每级风格齐全。 */
+var TRENDS=[
+ {key:"guofeng",label:"国风大气风",band:"gufeng",tempo:0.30,prod:"拨弦五声音阶+弦乐垫+低鼓，副歌加层"},
+ {key:"emo",label:"伤感抒情风",band:"ballad",tempo:0.05,prod:"钢琴疏伴奏+弦乐垫，emo慢歌"},
+ {key:"huayu",label:"华语大歌风",band:"anthem",tempo:0.38,prod:"钢琴+弦乐+轻鼓，副歌推满"},
+ {key:"hook",label:"抖音hook神曲风",band:"viral",tempo:0.68,prod:"重复hook动机+轻快流行鼓点，一听就记住"},
+ {key:"poprnb",label:"pop-R&B风",band:"rnb",tempo:0.46,prod:"电钢琴感和弦+laidback鼓点+松弛贝斯"},
+ {key:"soul",label:"soul ballad风",band:"soul",tempo:0.14,prod:"暖pad+钢琴块和弦+刷子鼓，灵魂慢歌"},
+ {key:"kpopanthem",label:"K-pop anthem风",band:"kpop",tempo:0.72,prod:"副歌和弦stab+齐唱感垫底，高燃但不赶"},
+ {key:"duet",label:"对唱和声风",band:"duet",tempo:0.42,prod:"主唱+三度下和声人声，男女对唱感"},
+ {key:"bedroom",label:"bedroom pop风",band:"bedroom",tempo:0.20,prod:"指弹吉他+慵懒pad+轻微底噪，卧室感"},
+ {key:"citypop",label:"City Pop风",band:"citypop",tempo:0.56,prod:"maj7和弦+吉他切分+贝斯律动"},
+ {key:"gufeng2",label:"古风风",band:"gufeng",tempo:0.22,prod:"拨弦+弦乐垫，江南水墨感"},
+ {key:"latin",label:"拉丁律动风",band:"latin",tempo:0.62,prod:"clave木鱼律动+沙锤+切分贝斯"}
+];
+var TREND_BY_KEY={};TRENDS.forEach(function(t){TREND_BY_KEY[t.key]=t;});
+C.TRENDS=TRENDS;
+(function assignTrends(){
+  var pref={
+    gufeng:["guofeng","gufeng2"],ballad:["emo"],anthem:["huayu"],pop:["huayu","emo"],
+    musicalpop:["huayu","duet"],viral:["hook"],rnb:["poprnb","soul"],kpop:["kpopanthem"],
+    indie:["bedroom"],dreampop:["bedroom"],folk:["bedroom","gufeng2"],campus:["bedroom","hook"],
+    western:["citypop","latin","duet"],synthwave:["citypop"],electro:["kpopanthem","hook"],
+    jazz:["soul","citypop"],rock:["huayu","kpopanthem"],rap:["hook","latin"],
+    princess:["duet","huayu"],citypop:["citypop"]
+  };
+  var flexible=["western","electro","rock","rap","jazz","campus","folk","indie","synthwave","pop","kpop","rnb"];
+  for(var lv=1;lv<=8;lv++){
+    var songs=C.QUESTIONS.filter(function(q){return q.cat==="singing"&&q.level===lv;});
+    var used={};
+    songs.forEach(function(q){
+      var opts=pref[q.bandStyle]||["huayu"];
+      var pick=opts.filter(function(k){return !used[k];})[0]||opts[0];
+      q._trendKey=pick;used[pick]=(used[pick]||0)+1;
+    });
+    TRENDS.forEach(function(t){
+      if(used[t.key])return;
+      /* 找一首同级重复风格、气质可迁移的歌补这个风格 */
+      var cand=songs.filter(function(q){return used[q._trendKey]>1;})
+        .sort(function(a,b){
+          return flexible.indexOf(a.bandStyle)-flexible.indexOf(b.bandStyle);
+        })[0]||songs.filter(function(q){return used[q._trendKey]>1;})[0];
+      if(cand){used[cand._trendKey]--;cand._trendKey=t.key;used[t.key]=1;}
+    });
+    songs.forEach(function(q){
+      var t=TREND_BY_KEY[q._trendKey];
+      q.trendKey=t.key;q.trendLabel=t.label;q.prodLabel=t.prod;
+      q.bandStyle=t.band;q.bandChords=CHORDS[t.band]||CHORDS.pop;
+      q.styleLabel=t.label+" · 原创副歌";q.desc=q.styleLabel;
+      q.hook=true;
+    });
+  }
+})();
+/* ---------- 慢速抒情重构：再降一档，彻底去机械 ----------
+   流行唱歌 BPM：1-3级 58-72，4-6级 66-84，7-8级 76-95
+   （电子/说唱/K-pop 也压在区间内、最高不超过 100）。
+   每句歌词的音符数减半（保留句首、句尾与最高音），长音占主导，
+   乐句之间留 0.6-0.8 秒明显呼吸停顿，整首示范 10-16 秒，
+   像抒情慢歌一句一句唱，不赶字。高级别难在音域/长音/滑音，不靠快。
+   古典保留原旋律音符（认得出曲子），只拉长时值同样慢下来。 */
+var BPM_RANGE={1:[58,72],2:[58,72],3:[58,72],4:[66,84],5:[66,84],6:[66,84],7:[76,95],8:[76,95]};
+C.BPM_RANGE=BPM_RANGE;
+var STYLE_TEMPO={ /* 0=区间低端(抒情慢) 1=区间高端(律动稍快)，整体压缩不再贴顶 */
+  ballad:0.04,gufeng:0.14,princess:0.16,indie:0.22,dreampop:0.2,classical:0.22,piano:0.26,
+  rnb:0.3,folk:0.34,jazz:0.4,campus:0.42,pop:0.46,western:0.5,citypop:0.52,anthem:0.52,
+  musicalpop:0.4,viral:0.72,kpop:0.74,electro:0.8,synthwave:0.74,rap:0.78,rock:0.68,
+  guofeng:0.3,soul:0.14,bedroom:0.2,latin:0.62,duet:0.42
+};
+var CITYPOP_IDS={g4:1,g20:1,x16:1,n10:1};
+var HINT_SLOW=[["极速","舒展地"],["快节奏","舒缓节奏"],["快速交替","慢慢交替"],["字字卡鼓点","长音托住"],
+  ["跑动","滑音"],["连打","长音"],["喊唱","托着唱"],["速度快、音要脆","速度慢、音要柔"],
+  ["像小鼓点一样蹦","慢慢哼出来"],["快嘴","慢唱"],["冲劲","舒展"]];
+C.QUESTIONS.forEach(function(q){
+  if(q.cat==="sound"){ /* 拟声保持但节奏放慢 */
+    q.duration=+(q.duration*1.45).toFixed(2);
+    if(q.demoDuration)q.demoDuration=+(q.demoDuration*1.45).toFixed(2);
+    return;
+  }
+  if(q.cat!=="singing"&&q.cat!=="classical"&&!q.birdIntro)return;
+  /* 风格标签已由上方热歌趋势重排统一给出（每级12种各1首） */
+  if(q.hint)HINT_SLOW.forEach(function(r){q.hint=q.hint.split(r[0]).join(r[1]);});
+  var range=BPM_RANGE[q.level]||[66,84];
+  var pos=(q.trendKey&&TREND_BY_KEY[q.trendKey])?TREND_BY_KEY[q.trendKey].tempo
+    :(STYLE_TEMPO[q.bandStyle]!=null?STYLE_TEMPO[q.bandStyle]:0.42);
+  pos=clamp(pos+clamp(((q.bpm||96)-96)/320,-0.08,0.08),0,1);
+  q.bpm=Math.round(range[0]+(range[1]-range[0])*pos);
+  if(q.bandStyle==="electro"||q.bandStyle==="rap"||q.bandStyle==="kpop")
+    q.bpm=Math.min(q.bpm,100);
+  if(!q.notes||!q.notes.length)return;
+  var orig=q.notes, lines=q.lyrics&&q.lyrics.length?q.lyrics:[""];
+  var totalChars=lines.reduce(function(a,l){return a+Math.max(1,l.length);},0);
+  /* 按歌词行把原音符分到各乐句 */
+  var bounds=[0],accC=0;
+  lines.forEach(function(l,li){
+    accC+=Math.max(1,l.length);
+    if(li<lines.length-1)bounds.push(clamp(Math.round(accC/totalChars*orig.length),bounds[li]+1,orig.length-(lines.length-li-1)));
+  });
+  bounds.push(orig.length);
+  var peakIdx=0;
+  orig.forEach(function(n,i){if(n[2]>orig[peakIdx][2])peakIdx=i;});
+  /* 每句音符减半：均匀取样保留句首/句尾，最高音必留；古典不减音 */
+  var picked=[]; /* {semi, weight, phrase, phraseEnd} */
+  for(var li=0;li<lines.length;li++){
+    var a=bounds[li],b=bounds[li+1],n=b-a;
+    var sel=[];
+    if(q.cat==="classical"||n<=2){
+      for(var i=a;i<b;i++)sel.push(i);
+    }else{
+      var target=Math.max(2,Math.ceil(n/2));
+      for(var k=0;k<target;k++)sel.push(a+Math.round(k*(n-1)/(target-1)));
+      sel=sel.filter(function(v,ix){return sel.indexOf(v)===ix;});
+      if(peakIdx>=a&&peakIdx<b&&sel.indexOf(peakIdx)<0){
+        var nearest=1,best=1e9;
+        sel.forEach(function(v,ix){
+          if(ix===0||ix===sel.length-1)return;
+          var d=Math.abs(v-peakIdx);if(d<best){best=d;nearest=ix;}
+        });
+        sel[nearest]=peakIdx;sel.sort(function(x,y){return x-y;});
+      }
+    }
+    sel.forEach(function(idx,si){
+      /* 权重=归到这个保留音的原音符总时值 */
+      var w=0;
+      for(var j=a;j<b;j++){
+        var nearestSel=sel[0],bd=1e9;
+        sel.forEach(function(v){var d=Math.abs(v-j);if(d<bd){bd=d;nearestSel=v;}});
+        if(nearestSel===idx)w+=orig[j][1];
+      }
+      picked.push({semi:orig[idx][2],weight:Math.sqrt(Math.max(0.05,w)),
+        phrase:li,phraseEnd:si===sel.length-1,peak:idx===peakIdx});
+    });
+  }
+  /* 整首时长目标：抒情慢歌 11-14.5 秒（含句尾余韵），风格微调 */
+  var styleAdj={ballad:0.5,princess:0.4,gufeng:0.4,dreampop:0.4,indie:0.2,rnb:0.1,
+    soul:0.5,bedroom:0.3,rap:-0.7,electro:-0.6,kpop:-0.4,rock:-0.4,viral:-0.3,latin:-0.3}[q.bandStyle]||0;
+  /* 副歌做成约15秒可循环的hook段（热歌高潮段长度），仍一句一句慢唱 */
+  var target=q.cat==="classical"?11.6:clamp(14.9-(q.level-1)*0.06+styleAdj,13.9,15.5);
+  if(q.birdIntro)target=12.6;
+  var gap=q.level<=3?0.78:q.level<=6?0.7:0.62;
+  if(q.cat==="classical")gap=0.62;
+  var gaps=gap*(lines.length-1);
+  var avail=target-gaps-0.45; /* 0.45=句尾余韵 */
+  var wsum=0;
+  picked.forEach(function(pk,i){
+    pk.w=pk.weight*(pk.phraseEnd?1.32:1)*(pk.peak?1.18:1)*(i===picked.length-1?1.22:1);
+    wsum+=pk.w;
+  });
+  var cursor=0,newNotes=[],phraseStarts=[];
+  picked.forEach(function(pk,i){
+    var dur=Math.max(0.58,avail*pk.w/wsum);
+    if(i===0||picked[i-1].phrase!==pk.phrase)phraseStarts.push(i);
+    newNotes.push([+cursor.toFixed(3),+dur.toFixed(3),pk.semi]);
+    cursor+=dur+(pk.phraseEnd&&i<picked.length-1?gap:0.01);
+  });
+  /* 时长微调回目标附近（下限保底可能略超，整体等比收） */
+  if(cursor+0.45>target+0.5){
+    var scale=(target-0.45)/cursor;
+    newNotes=newNotes.map(function(n){return [+(n[0]*scale).toFixed(3),+(n[1]*scale).toFixed(3),n[2]];});
+    gap=+(gap*scale).toFixed(3);cursor=target-0.45;
+  }
+  q.origNoteCount=orig.length;
+  q.notes=newNotes;
+  q.duration=+(cursor+0.45).toFixed(2);
+  q.demoDuration=+(((q.demoOffset||0)+q.duration+0.5)).toFixed(2);
+  q.breathGap=gap;
+  q._phraseStarts=phraseStarts;
+  q.segments=[];q.contour=[];
+  phraseStarts.forEach(function(si,pi){
+    var ei=(pi<phraseStarts.length-1?phraseStarts[pi+1]:newNotes.length)-1;
+    q.segments.push([+(newNotes[si][0]/q.duration).toFixed(3),
+      +Math.min(1,(newNotes[ei][0]+newNotes[ei][1])/q.duration).toFixed(3)]);
+  });
+  newNotes.forEach(function(n,i){
+    var s=n[0]/q.duration,e=Math.min(1,(n[0]+n[1])/q.duration);
+    /* 评分轮廓与滑音对齐：句内音高用约0.32秒滑到目标音，不再台阶跳变 */
+    var isStart=phraseStarts.indexOf(i)>=0;
+    if(i>0&&!isStart){
+      q.contour.push([+s.toFixed(3),newNotes[i-1][2]]);
+      q.contour.push([+Math.min(e,s+0.32/q.duration).toFixed(3),n[2]]);
+    }else q.contour.push([+s.toFixed(3),n[2]]);
+    q.contour.push([+e.toFixed(3),n[2]]);
+  });
+});
 function poolFor(cat,level){
   return C.QUESTIONS.filter(function(q){
     return q.level===level&&(cat==="mix"||q.cat===cat);
   });
 }
 C.poolFor=poolFor;
-/* 组一局的牌堆：只从所选级别的池子里抽，绝不跨级补题；没玩过的优先，
-   混合模式流行唱歌权重最高；无放回不重复。池子小于轮数时只返回池子大小，
-   界面会在开局前把轮数限制到池子大小以内（见 feasibleRounds）。 */
+/* 组一局的牌堆：只从所选级别的池子里抽，绝不跨级补题；没玩过的优先
+   （玩过的按最久没玩优先），无放回不重复。
+   混合模式什么都配一点且以流行唱歌为主，固定配比：
+   3轮=2流行+1其他轮换；5轮=3流行+1电影+1其他轮换；
+   8轮=4流行+2电影+1对话+1古典/拟声轮换；12轮=6流行+3电影+1对话+1古典+1拟声。
+   单选分类时保持纯该分类。 */
+function shuffleArr(a){
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+function pickFromCat(cat,level,count,recentIdx){
+  if(count<=0)return [];
+  var pool=poolFor(cat,level).slice();
+  var unseen=shuffleArr(pool.filter(function(q){return recentIdx[q.id]==null;}));
+  var seen=pool.filter(function(q){return recentIdx[q.id]!=null;})
+    .sort(function(a,b){return recentIdx[a.id]-recentIdx[b.id];});
+  return unseen.concat(seen).slice(0,count);
+}
+function rotateCat(candidates,recent){
+  /* 其他类轮换：选最近玩得最少的那类，平局随机 */
+  var counts={};candidates.forEach(function(c){counts[c]=0;});
+  (recent||[]).forEach(function(id){
+    var q=C.questionById(id);
+    if(q&&counts[q.cat]!=null)counts[q.cat]++;
+  });
+  var min=Math.min.apply(null,candidates.map(function(c){return counts[c];}));
+  var tied=shuffleArr(candidates.filter(function(c){return counts[c]===min;}));
+  return tied[0];
+}
+function mixQuota(rounds,recent){
+  if(rounds===3){var o3=rotateCat(["movie","dialogue","classical","sound"],recent);
+    var q3={singing:2};q3[o3]=1;return q3;}
+  if(rounds===5){var o5=rotateCat(["dialogue","classical","sound"],recent);
+    var q5={singing:3,movie:1};q5[o5]=1;return q5;}
+  if(rounds===8){var o8=rotateCat(["classical","sound"],recent);
+    var q8={singing:4,movie:2,dialogue:1};q8[o8]=1;return q8;}
+  if(rounds===12)return {singing:6,movie:3,dialogue:1,classical:1,sound:1};
+  /* 其他轮数（池子受限等）：流行为主、其余轮流补 */
+  var quota={singing:Math.ceil(rounds/2)},left=rounds-quota.singing;
+  var order=["movie","dialogue","classical","sound"],i=0;
+  while(left>0){var c=order[i%order.length];quota[c]=(quota[c]||0)+1;left--;i++;}
+  return quota;
+}
+C.mixQuota=mixQuota;
 function buildDeck(cat,level,rounds,recent){
   recent=recent||[];
   var recentIdx={};recent.forEach(function(id,i){recentIdx[id]=i;});
-  var weights={singing:5,movie:2.4,dialogue:1.1,classical:0.7,sound:1.1};
-  var pool=poolFor(cat,level).map(function(q){
-    var w=weights[q.cat]||1;
-    return {q:q,key:Math.pow(Math.random(),1/w),seen:recentIdx[q.id]!=null};
+  rounds=Math.min(rounds,poolFor(cat,level).length);
+  if(cat!=="mix"){
+    return pickFromCat(cat,level,rounds,recentIdx).map(function(q){return q.id;});
+  }
+  var quota=mixQuota(rounds,recent);
+  var byCat={},total=0;
+  Object.keys(quota).forEach(function(c){
+    byCat[c]=pickFromCat(c,level,quota[c],recentIdx);
+    total+=byCat[c].length;
   });
-  pool.sort(function(a,b){
-    if(a.seen!==b.seen)return a.seen?1:-1;
-    if(a.seen&&b.seen)return recentIdx[a.q.id]-recentIdx[b.q.id];
-    return b.key-a.key;
-  });
-  return pool.map(function(it){return it.q.id;});
+  /* 某类池子不够时用流行唱歌补齐（仍只抽本级、不重复） */
+  if(total<rounds){
+    var usedIds={};
+    Object.keys(byCat).forEach(function(c){byCat[c].forEach(function(q){usedIds[q.id]=1;});});
+    var extra=pickFromCat("singing",level,poolFor("singing",level).length,recentIdx)
+      .filter(function(q){return !usedIds[q.id];}).slice(0,rounds-total);
+    byCat.singing=(byCat.singing||[]).concat(extra);
+  }
+  /* 交错排布：流行打头、各类均匀散开，不要连着同类刷屏 */
+  var queues=Object.keys(byCat).map(function(c){return {cat:c,items:byCat[c].slice()};})
+    .filter(function(x){return x.items.length;});
+  var deck=[],step=0;
+  while(deck.length<rounds){
+    queues.sort(function(a,b){
+      var ra=a.items.length/(quota[a.cat]||1),rb=b.items.length/(quota[b.cat]||1);
+      if(step===0)return a.cat==="singing"?-1:b.cat==="singing"?1:0;
+      return rb-ra;
+    });
+    var pick=queues[0];
+    if(!pick||!pick.items.length)break;
+    if(deck.length&&deck[deck.length-1].cat===pick.cat){
+      var alt=queues.filter(function(x){return x.cat!==pick.cat&&x.items.length;})[0];
+      if(alt)pick=alt;
+    }
+    deck.push(pick.items.shift());
+    step++;
+  }
+  return deck.map(function(q){return q.id;});
 }
 C.buildDeck=buildDeck;
 /* 本级该分类最多能玩几轮（池子大小）；可选轮数不得超过它 */
@@ -951,61 +1225,108 @@ function highlightLyrics(p){
 function freq(base,semi){return base*Math.pow(2,semi/12);}
 var QUALITY={maj:[0,4,7],min:[0,3,7],maj7:[0,4,7,11],min7:[0,3,7,10],"7":[0,4,7,10]};
 function padChord(ctx,out,root,quality,t,dur,vol){
-  (QUALITY[quality]||QUALITY.maj).forEach(function(semi){
-    [-6,6].forEach(function(det){
-      var o=track(ctx.createOscillator());o.type="sawtooth";
-      o.frequency.value=freq(root,semi+12);o.detune.value=det;
-      var f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=950;
-      var g=ctx.createGain();
-      g.gain.setValueAtTime(0,t);
-      g.gain.linearRampToValueAtTime(vol,t+Math.min(0.45,dur*0.4));
-      g.gain.setValueAtTime(vol,t+Math.max(0.1,dur-0.3));
-      g.gain.linearRampToValueAtTime(0,t+dur+0.15);
-      o.connect(f);f.connect(g);g.connect(out);
-      o.start(t);o.stop(t+dur+0.25);
+  /* 弦乐pad铺底：正弦+三角微失谐，低通压低慢慢呼吸，柔和模糊不要锯齿感 */
+  var f=ctx.createBiquadFilter();f.type="lowpass";f.Q.value=0.3;
+  f.frequency.setValueAtTime(460,t);
+  f.frequency.linearRampToValueAtTime(820,t+dur*0.55);
+  f.frequency.linearRampToValueAtTime(540,t+dur);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+Math.min(1.1,dur*0.5));
+  g.gain.setValueAtTime(vol,t+Math.max(0.12,dur-0.35));
+  g.gain.linearRampToValueAtTime(0,t+dur+0.2);
+  f.connect(g);g.connect(out);
+  (QUALITY[quality]||QUALITY.maj).forEach(function(semi,idx){
+    [-5,5].forEach(function(det){
+      var o=track(ctx.createOscillator());o.type="triangle";
+      o.frequency.value=freq(root,semi+12);o.detune.value=det+(idx-1)*2;
+      var og=ctx.createGain();og.gain.value=0.42;
+      o.connect(og);og.connect(f);o.start(t);o.stop(t+dur+0.3);
     });
+    var tri=track(ctx.createOscillator());tri.type="sine";
+    tri.frequency.value=freq(root,semi+24);
+    var tg=ctx.createGain();tg.gain.value=0.16;
+    tri.connect(tg);tg.connect(f);tri.start(t);tri.stop(t+dur+0.3);
   });
 }
 function pianoNote(ctx,out,fr,t,vol,dur){
-  dur=dur||0.9;
-  var o=track(ctx.createOscillator());o.type="triangle";o.frequency.value=fr;
-  var o2=track(ctx.createOscillator());o2.type="sine";o2.frequency.value=fr*2;
-  var g2=ctx.createGain();g2.gain.value=0.28;
-  var g=ctx.createGain();
-  g.gain.setValueAtTime(vol,t);
-  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out);
-  o.start(t);o2.start(t);o.stop(t+dur+0.05);o2.stop(t+dur+0.05);
-}
-function pluckNote(ctx,out,fr,t,vol){
-  var o=track(ctx.createOscillator());o.type="triangle";o.frequency.value=fr;
-  var o2=track(ctx.createOscillator());o2.type="sine";o2.frequency.value=fr*3;
-  var g2=ctx.createGain();g2.gain.value=0.12;
-  var g=ctx.createGain();
-  g.gain.setValueAtTime(vol,t);
-  g.gain.exponentialRampToValueAtTime(0.001,t+0.55);
-  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out);
-  o.start(t);o2.start(t);o.stop(t+0.6);o2.stop(t+0.6);
-}
-function bassNote(ctx,out,fr,t,dur,vol,type){
-  var o=track(ctx.createOscillator());o.type=type||"sine";o.frequency.value=fr;
-  var f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=520;
+  /* 钢琴：琴锤噪声+多谐波不同衰减+力度决定亮度，带延音尾巴 */
+  dur=dur||1.25;
+  var bright=clamp(vol*5200,850,2400);
+  var f=ctx.createBiquadFilter();f.type="lowpass";
+  f.frequency.setValueAtTime(bright,t);
+  f.frequency.exponentialRampToValueAtTime(Math.max(500,bright*0.32),t+dur*0.7);
   var g=ctx.createGain();
   g.gain.setValueAtTime(0,t);
-  g.gain.linearRampToValueAtTime(vol,t+0.02);
-  g.gain.setValueAtTime(vol,t+Math.max(0.03,dur-0.05));
-  g.gain.linearRampToValueAtTime(0,t+dur);
-  o.connect(f);f.connect(g);g.connect(out);
-  o.start(t);o.stop(t+dur+0.05);
+  g.gain.linearRampToValueAtTime(vol,t+0.006);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0012,vol*0.22),t+dur*0.38);
+  g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+  f.connect(g);g.connect(out);
+  [[1,1,"triangle",1],[2,0.42,"sine",0.62],[3,0.16,"sine",0.36],[4.01,0.06,"sine",0.2]].forEach(function(h){
+    var o=track(ctx.createOscillator());o.type=h[2];o.frequency.value=fr*h[0];
+    o.detune.value=(Math.random()*2-1)*3;
+    var og=ctx.createGain();
+    og.gain.setValueAtTime(h[1],t);
+    og.gain.exponentialRampToValueAtTime(0.001,t+dur*h[3]);
+    o.connect(og);og.connect(f);o.start(t);o.stop(t+dur+0.05);
+  });
+  noiseHit(ctx,out,t,vol*0.06,"bandpass",1700,0.03,0.8);
+}
+function pluckNote(ctx,out,fr,t,vol){
+  /* 吉他拨弦：拨片噪声+低通包络扫过，衰减带木质感 */
+  var f=ctx.createBiquadFilter();f.type="lowpass";f.Q.value=0.7;
+  f.frequency.setValueAtTime(clamp(vol*24000,1100,3000),t);
+  f.frequency.exponentialRampToValueAtTime(750,t+0.34);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.005);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.001,vol*0.3),t+0.22);
+  g.gain.exponentialRampToValueAtTime(0.0008,t+0.72);
+  f.connect(g);g.connect(out);
+  [[1,1,"triangle"],[2,0.3,"sine"],[3,0.08,"sine"]].forEach(function(h){
+    var o=track(ctx.createOscillator());o.type=h[2];o.frequency.value=fr*h[0];
+    var og=ctx.createGain();og.gain.value=h[1];
+    o.connect(og);og.connect(f);o.start(t);o.stop(t+0.78);
+  });
+  noiseHit(ctx,out,t,vol*0.09,"highpass",2600,0.024);
+}
+function bassNote(ctx,out,fr,t,dur,vol,type){
+  /* 贝斯：指弹起音+基音/八度分层+轻微音高落定，不要纯正弦哔哔 */
+  var f=ctx.createBiquadFilter();f.type="lowpass";f.Q.value=0.6;
+  f.frequency.setValueAtTime(type==="sawtooth"?1500:880,t);
+  f.frequency.exponentialRampToValueAtTime(340,t+Math.min(0.4,dur));
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.045);
+  g.gain.setTargetAtTime(vol*0.78,t+0.03,0.07);
+  g.gain.setValueAtTime(vol*0.78,t+Math.max(0.04,dur-0.07));
+  g.gain.linearRampToValueAtTime(0,t+dur+0.03);
+  f.connect(g);g.connect(out);
+  var o=track(ctx.createOscillator());o.type=type||"triangle";
+  o.frequency.setValueAtTime(fr*1.012,t);
+  o.frequency.exponentialRampToValueAtTime(fr,t+0.05);
+  o.connect(f);o.start(t);o.stop(t+dur+0.08);
+  var sub=track(ctx.createOscillator());sub.type="sine";sub.frequency.value=fr;
+  var sg=ctx.createGain();sg.gain.value=0.55;
+  sub.connect(sg);sg.connect(g);sub.start(t);sub.stop(t+dur+0.08);
+  var harm=track(ctx.createOscillator());harm.type="sine";harm.frequency.value=fr*2;
+  var hg=ctx.createGain();
+  hg.gain.setValueAtTime(0.2,t);
+  hg.gain.exponentialRampToValueAtTime(0.001,t+Math.min(0.22,dur));
+  harm.connect(hg);hg.connect(f);harm.start(t);harm.stop(t+dur+0.08);
+  noiseHit(ctx,out,t,vol*0.1,"bandpass",1500,0.03,0.8);
 }
 function kick(ctx,out,t,vol){
   var o=track(ctx.createOscillator());o.type="sine";
-  o.frequency.setValueAtTime(135,t);
-  o.frequency.exponentialRampToValueAtTime(44,t+0.11);
+  o.frequency.setValueAtTime(148,t);
+  o.frequency.exponentialRampToValueAtTime(46,t+0.1);
+  o.frequency.exponentialRampToValueAtTime(42,t+0.22);
   var g=ctx.createGain();
   g.gain.setValueAtTime(vol,t);
-  g.gain.exponentialRampToValueAtTime(0.001,t+0.17);
-  o.connect(g);g.connect(out);o.start(t);o.stop(t+0.2);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.001,vol*0.32),t+0.09);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.26);
+  o.connect(g);g.connect(out);o.start(t);o.stop(t+0.3);
+  noiseHit(ctx,out,t,vol*0.14,"highpass",1800,0.02);
 }
 function noiseHit(ctx,out,t,vol,filterType,filterFreq,dur,q){
   var src=track(ctx.createBufferSource());src.buffer=getNoise(ctx);src.loop=true;
@@ -1016,8 +1337,21 @@ function noiseHit(ctx,out,t,vol,filterType,filterFreq,dur,q){
   src.connect(f);f.connect(g);g.connect(out);
   src.start(t);src.stop(t+dur+0.03);
 }
-function hat(ctx,out,t,vol,open){noiseHit(ctx,out,t,vol,"highpass",7200,open?0.22:0.05);}
-function snare(ctx,out,t,vol){noiseHit(ctx,out,t,vol,"bandpass",1900,0.15,0.7);}
+function hat(ctx,out,t,vol,open){
+  noiseHit(ctx,out,t,vol,"highpass",6800+Math.random()*1400,open?0.26:0.045);
+  if(open)noiseHit(ctx,out,t,vol*0.4,"bandpass",9200,0.18,1.4);
+}
+function snare(ctx,out,t,vol){
+  noiseHit(ctx,out,t,vol,"bandpass",1850,0.16,0.65);
+  noiseHit(ctx,out,t,vol*0.45,"highpass",4200,0.09);
+  var o=track(ctx.createOscillator());o.type="triangle";
+  o.frequency.setValueAtTime(196,t);
+  o.frequency.exponentialRampToValueAtTime(148,t+0.07);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(vol*0.5,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.11);
+  o.connect(g);g.connect(out);o.start(t);o.stop(t+0.14);
+}
 function woodblock(ctx,out,t,vol){
   var o=track(ctx.createOscillator());o.type="sine";
   o.frequency.setValueAtTime(880,t);
@@ -1063,141 +1397,131 @@ var BAND_CFG={
   synthwave:{pad:0.030,piano:0,bass:1.15,drums:"edm",stab:1},
   dreampop:{pad:0.034,piano:1,bass:0.75,drums:"soft"},
   musicalpop:{pad:0.030,piano:1,bass:0.95,drums:"light"},
-  piano:{pad:0.010,piano:1,bass:0.6,drums:"none"}
+  citypop:{pad:0.024,piano:1,bass:1.05,drums:"soft",guitar:1},
+  piano:{pad:0.010,piano:1,bass:0.6,drums:"none"},
+  guofeng:{pad:0.026,piano:0,bass:0.9,drums:"none",pluck:1,pent:1},
+  soul:{pad:0.028,piano:1,bass:0.9,drums:"soft"},
+  bedroom:{pad:0.026,piano:0,bass:0.7,drums:"none",pluck:1},
+  latin:{pad:0.018,piano:1,bass:1.1,drums:"soft"},
+  duet:{pad:0.024,piano:1,bass:0.9,drums:"soft"}
 };
 function jt(t,amt){return t+(Math.random()*2-1)*(amt||0.012);}
 function jv(v,amt){return v*(1+(Math.random()*2-1)*(amt||0.15));}
 function scheduleBand(q,startAt,volScale){
+  /* 流行制作（参考现在流行的音乐）：四和弦进行循环 + 钢琴/吉他 + 贝斯 +
+     轻鼓律动 + pad，副歌后半加层；每种热歌风格有自己的制作层（见 trendKey）。
+     速度保持慢速舒适区，鼓只做轻律动，不赶、不机械堆音。 */
   var ctx=ac(),out=newMaster(volScale);
-  var cfg=BAND_CFG[q.bandStyle]||BAND_CFG.pop;
-  if(["pop","rnb","kpop","western","viral","electro","indie","synthwave","dreampop","campus","anthem","rock","rap"].indexOf(q.bandStyle)>=0)
-    cfg=Object.assign({},cfg,{arp:1,clap:1,bass8:1,lift:1});
   var chords=q.bandChords||CHORDS.pop;
   var rootBase=q.baseFreq/2;
-  var seg=q.duration/chords.length;
-  var beat=60/(q.bpm||100);
-  var swing={jazz:0.17,rnb:0.15,indie:0.1,dreampop:0.1,pop:0.05,western:0.05,campus:0.05,ballad:0.07}[q.bandStyle]||0.02;
-  var arpPats=[[0,1,2,1,0,1,2,3],[2,1,0,1,2,3,2,1],[0,2,1,2,0,2,3,2],[3,2,1,2,0,1,2,1]];
-  var bassPats=[[0,0,7,0,0,0,10,7],[0,7,0,7,0,0,12,10],[0,0,12,7,0,10,7,0],[0,0,7,12,10,7,0,-1]];
-  chords.forEach(function(ch,i){
+  var beat=60/(q.bpm||72);
+  var seg=beat*4; /* 每小节4拍换一个和弦 */
+  var bars=Math.max(2,Math.ceil(q.duration/seg));
+  var style=q.bandStyle;
+  var trend=q.trendKey||"";
+  var noDrums=["ballad","princess","classical","gufeng","indie","dreampop","folk","opera","piano","jazz","bedroom"].indexOf(style)>=0;
+  var softPulse=["kpop","electro","rap","rock","viral","synthwave","citypop","rnb","pop","western","campus","anthem","musicalpop","kids","edm","soul","latin","duet"].indexOf(style)>=0;
+  var pluckStyle=["princess","gufeng","folk","opera","bedroom"].indexOf(style)>=0;
+  if(trend==="guofeng")gong(ctx,out,startAt+0.02,0.05); /* 国风大气：开场一声锣 */
+  for(var i=0;i<bars;i++){
+    var ch=chords[i%chords.length];
     var t=startAt+i*seg,root=freq(rootBase,ch[0]),quality=ch[1];
-    var tones=(QUALITY[quality]||QUALITY.maj).map(function(s){return freq(root,s+12);});
+    var tones=(QUALITY[quality]||QUALITY.maj).map(function(sm){return freq(root,sm+12);});
     var inv=i%tones.length;
     var voiced=tones.slice(inv).concat(tones.slice(0,inv).map(function(fr){return fr*2;}));
-    if(i%2===1)voiced.push(freq(root,26));
-    var build=0.82+0.18*(i/(chords.length-1||1));
-    if(cfg.pad)padChord(ctx,out,root,quality,t,seg+0.12,cfg.pad*build);
-    if(cfg.piano){
-      voiced.forEach(function(fr,j){pianoNote(ctx,out,fr,jt(t+j*0.05,0.01),jv(0.075*build),1.15);});
-      pianoNote(ctx,out,freq(root,19),jt(t+seg/2+swing*beat*0.5,0.012),jv(0.055*build),0.9);
-      if(seg>1.6)voiced.slice().reverse().forEach(function(fr,j){
-        pianoNote(ctx,out,fr,jt(t+seg/2+j*0.05,0.01),jv(0.045*build),0.9);});
-    }
-    if(cfg.arp){
-      var arpSeq=arpPats[i%arpPats.length];
-      arpSeq.forEach(function(idx,j){
-        var off=j%2?swing*beat*0.5:0;
-        pluckNote(ctx,out,tones[idx%tones.length]*2,jt(t+j*seg/8+off,0.01),jv(0.038*build));
-      });
-    }
-    if(cfg.harp){
-      [0,1,2,1].forEach(function(idx,j){
-        pluckNote(ctx,out,tones[idx%tones.length]*2,jt(t+j*seg/4,0.014),jv(0.06));
-      });
-    }
-    if(cfg.pluck){
-      var scale=cfg.pent?[0,2,4,7,9,12,9,7]:[0,1,2,1,0,1,2,1];
-      if(i%2===1)scale=scale.slice().reverse();
-      scale.forEach(function(s2,j){
-        var fr=cfg.pent?freq(rootBase*2,ch[0]+s2):tones[s2%tones.length]*2;
-        pluckNote(ctx,out,fr,jt(t+j*seg/8+(j%2?swing*beat*0.5:0),0.01),jv(0.055));
-      });
-    }
-    if(cfg.stab){
-      for(var b=0;b<4;b++){
-        var stabT=t+b*seg/4+(i===2&&b===3?seg/8:0);
-        tones.forEach(function(fr){
-          bassNote(ctx,out,fr,jt(stabT,0.008),seg/4.6,jv(0.045*build),"sawtooth");
-        });
-      }
-    }
-    if(cfg.bass){
-      if(cfg.bass8){
-        var bp=bassPats[i%bassPats.length];
-        bp.forEach(function(semi,j){
-          bassNote(ctx,out,freq(root/2,semi),jt(t+j*seg/8+(j%2?swing*beat*0.4:0),0.008),seg/9,jv(0.10*cfg.bass*build,0.1),"sine");
-        });
-      }else if(cfg.walk){
-        var walkSeq=[[0,4,7,9],[0,7,9,11],[0,4,7,10],[0,9,7,-1]][i%4];
-        walkSeq.forEach(function(s2,j){
-          bassNote(ctx,out,freq(root/2,s2),jt(t+j*seg/4,0.01),seg/4.2,jv(0.11*cfg.bass,0.1),"triangle");
-        });
-      }else if(cfg.drums==="oompah"){
-        bassNote(ctx,out,root/2,t,seg/2.2,0.13*cfg.bass,"triangle");
-        bassNote(ctx,out,freq(root/2,7),jt(t+seg/2,0.01),seg/2.2,0.11*cfg.bass,"triangle");
-      }else{
-        bassNote(ctx,out,root/2,t,seg*0.92,0.12*cfg.bass,"sine");
-        if(seg>1.4)bassNote(ctx,out,freq(root/2,i%2?10:7),jt(t+seg/2,0.01),seg/2.2,0.09*cfg.bass,"sine");
-      }
-    }
-  });
-  var totalBeats=Math.floor(q.duration/beat);
-  for(var b=0;b<totalBeats;b++){
-    var bt=startAt+b*beat;
-    var half=bt-startAt>q.duration*0.5;
-    var accent=(b%4===0)?1.12:0.94;
-    if(cfg.clap&&b%2===1&&bt-startAt>q.duration*0.45)noiseHit(ctx,out,jt(bt,0.008),jv(0.07),"bandpass",1250,0.12,0.8);
-    if(cfg.lift&&half){hat(ctx,out,jt(bt+beat*(0.25+swing*0.4),0.008),jv(0.028));hat(ctx,out,jt(bt+beat*(0.75+swing*0.4),0.008),jv(0.028));}
-    if(b===totalBeats-1&&cfg.drums!=="none"){
-      for(var f=0;f<4;f++)snare(ctx,out,bt+f*beat/4,0.05+f*0.03);
-      hat(ctx,out,bt+beat,0.09,true);
-    }
-    if(cfg.drums==="pop"||cfg.drums==="rock"||cfg.drums==="anthem"){
-      kick(ctx,out,jt(bt,0.005),jv((cfg.drums==="rock"?0.30:0.24)*accent,0.08));
-      if(b%2===1)snare(ctx,out,jt(bt,0.007),jv(0.13,0.1));
-      if(half&&b%4===3)snare(ctx,out,jt(bt+beat*0.75,0.008),0.045);
-      hat(ctx,out,jt(bt+beat*(0.5+swing),0.008),jv(0.045));
-      if(cfg.drums==="rock")hat(ctx,out,jt(bt,0.006),jv(0.04));
-    }else if(cfg.drums==="soft"){
-      if(b%2===0)kick(ctx,out,jt(bt,0.006),jv(0.22,0.08));
-      if(b%4===2)snare(ctx,out,jt(bt,0.008),jv(0.09));
-      hat(ctx,out,jt(bt+beat*(0.5+swing),0.01),jv(0.03));
-    }else if(cfg.drums==="beat"){
-      kick(ctx,out,jt(bt,0.005),jv(0.34,0.08));
-      kick(ctx,out,jt(bt+beat*0.62,0.008),jv(0.26,0.1));
-      if(b%2===1)snare(ctx,out,jt(bt,0.007),jv(0.16,0.1));
-      hat(ctx,out,jt(bt,0.006),jv(0.05));hat(ctx,out,jt(bt+beat*(0.5+swing*0.5),0.008),jv(0.035));
-      if(half)hat(ctx,out,jt(bt+beat*0.25,0.008),jv(0.03));
-    }else if(cfg.drums==="edm"){
-      kick(ctx,out,jt(bt,0.004),jv(0.36,0.06));
-      hat(ctx,out,jt(bt+beat*0.5,0.006),jv(0.07),true);
-      if(b%2===1)snare(ctx,out,jt(bt,0.007),jv(0.10));
-      if(half)hat(ctx,out,jt(bt+beat*0.25,0.006),jv(0.035));
-    }else if(cfg.drums==="light"){
-      if(b%2===0)kick(ctx,out,jt(bt,0.007),jv(0.16,0.1));
-      hat(ctx,out,jt(bt+beat*(0.5+swing),0.01),jv(0.035));
-      if(b%4===2)woodblock(ctx,out,jt(bt,0.008),jv(0.06));
-    }else if(cfg.drums==="jazz"){
-      noiseHit(ctx,out,bt,0.035,"highpass",6000,beat*0.9);
-      pianoNote(ctx,out,6600,jt(bt,0.008),jv(0.012,0.2),0.25);
-      pianoNote(ctx,out,6600,jt(bt+beat*0.66,0.01),jv(0.010,0.2),0.2);
-      if(b%2===1)snare(ctx,out,jt(bt,0.01),jv(0.035,0.2));
-    }else if(cfg.drums==="oompah"){
-      kick(ctx,out,jt(bt,0.007),jv(0.18,0.1));
-      if(b%2===1){snare(ctx,out,jt(bt,0.008),jv(0.07));woodblock(ctx,out,jt(bt,0.008),jv(0.05));}
-      hat(ctx,out,jt(bt+beat*(0.5+swing),0.01),jv(0.04));
-    }else if(cfg.drums==="jingju"){
-      woodblock(ctx,out,jt(bt,0.006),jv(0.10,0.1));
-      woodblock(ctx,out,jt(bt+beat/2,0.008),jv(0.06,0.1));
-      if(b%4===3)gong(ctx,out,bt+beat/2,0.10);
-    }
-  }
-  if(q.bandStyle==="jingju"){gong(ctx,out,startAt,0.16);gong(ctx,out,startAt+q.duration-0.4,0.14);}
-  if(q.bandStyle==="princess"||q.bandStyle==="opera"){
-    [0,4,7,12].forEach(function(s2,j){
-      pluckNote(ctx,out,freq(q.baseFreq,s2+12),jt(startAt+j*0.14,0.012),jv(0.05));
+    var build=0.85+0.2*Math.min(1,i/Math.max(1,bars-1));
+    /* 弦乐pad整小节铺底 */
+    padChord(ctx,out,root,quality,t,seg+0.25,0.030*build);
+    /* 钢琴分解：每小节3-4个音，根音-五音-高音-三音，力度呼吸起伏 */
+    var pat=pluckStyle?[0,2]:[0,2,3,1];
+    var pos=pluckStyle?[0,2]:[0,1,2,3];
+    pat.forEach(function(idx,j){
+      var fr=voiced[idx%voiced.length];
+      pianoNote(ctx,out,fr,jt(t+pos[j]*beat,0.02),
+        jv(0.052*build*(j===0?1.12:0.85),0.14),2.1);
     });
+    if(pluckStyle){
+      /* 竖琴/拨弦只在小节中段轻轻点两下 */
+      [1,3].forEach(function(bp,j){
+        pluckNote(ctx,out,tones[(j+1)%tones.length]*2,jt(t+bp*beat,0.025),jv(0.034*build,0.15));
+      });
+    }
+    /* 贝斯长音托满整小节，律动风格小节末轻走一个五音 */
+    bassNote(ctx,out,root/2,t,seg*0.96,0.105*build,"sine");
+    if(softPulse&&!noDrums)
+      bassNote(ctx,out,freq(root/2,7),jt(t+seg*0.75,0.02),seg*0.24,0.055*build,"sine");
+    if(softPulse&&!noDrums){
+      /* 轻柔底鼓只落在1、3拍，沙锤在2、4拍轻轻刷过 */
+      kick(ctx,out,jt(t,0.01),jv(0.11*build,0.1));
+      kick(ctx,out,jt(t+2*beat,0.012),jv(0.085*build,0.12));
+      [1,3].forEach(function(bp){
+        noiseHit(ctx,out,jt(t+bp*beat,0.015),jv(0.013*build,0.2),"highpass",5200,beat*0.55,0.5);
+      });
+    }
+    /* ---- 热歌风格制作层（副歌后半 build 渐强 = 加层） ---- */
+    var late=i>=Math.floor(bars/2);
+    if(trend==="hook"){
+      /* 抖音hook：每小节重复同一句抓耳动机（根-五-高-五），听一遍就记住 */
+      [0,7,12,7].forEach(function(sm,j){
+        pluckNote(ctx,out,freq(root,sm+12),jt(t+j*beat,0.012),jv(0.045*build,0.12));
+      });
+      [0.5,1.5,2.5,3.5].forEach(function(bp){hat(ctx,out,jt(t+bp*beat,0.01),jv(0.016*build,0.15));});
+      if(late)[1,3].forEach(function(bp){snare(ctx,out,jt(t+bp*beat,0.01),jv(0.05*build,0.12));});
+    }else if(trend==="poprnb"){
+      /* pop-R&B：laidback 军鼓拖后一点、反拍踩镲、贝斯切分 */
+      [1,3].forEach(function(bp){snare(ctx,out,jt(t+bp*beat+beat*0.06,0.01),jv(0.045*build,0.12));});
+      [0.5,2.5].forEach(function(bp){hat(ctx,out,jt(t+bp*beat,0.012),jv(0.014*build,0.15));});
+      bassNote(ctx,out,freq(root/2,10),jt(t+beat*2.5,0.015),beat*0.4,0.05*build,"sine");
+    }else if(trend==="soul"){
+      /* soul ballad：钢琴块和弦 + 刷子军鼓 */
+      tones.forEach(function(fr){pianoNote(ctx,out,fr,jt(t+beat,0.02),jv(0.032*build,0.12),2.2);});
+      [1,3].forEach(function(bp){
+        noiseHit(ctx,out,jt(t+bp*beat,0.015),jv(0.02*build,0.15),"bandpass",3200,beat*0.7,0.5);
+      });
+    }else if(trend==="kpopanthem"){
+      /* K-pop anthem：副歌和弦 stab + 2/4拍军鼓，高燃但速度不赶 */
+      if(late)tones.forEach(function(fr){pianoNote(ctx,out,fr,jt(t,0.008),jv(0.05*build,0.1),1.4);});
+      [1,3].forEach(function(bp){snare(ctx,out,jt(t+bp*beat,0.008),jv(0.06*build,0.1));});
+      [0,1,2,3].forEach(function(bp){bassNote(ctx,out,root/2,jt(t+bp*beat,0.01),beat*0.42,0.06*build,"triangle");});
+    }else if(trend==="latin"){
+      /* 拉丁律动：3-2 clave 木鱼 + 沙锤八分 + 切分贝斯 */
+      [0,1.5,3].forEach(function(bp){woodblock(ctx,out,jt(t+bp*beat,0.008),jv(0.07*build,0.1));});
+      for(var hb=0;hb<8;hb++)hat(ctx,out,jt(t+hb*beat/2,0.01),jv((hb%2?0.012:0.02)*build,0.15));
+      bassNote(ctx,out,freq(root/2,7),jt(t+beat*1.5,0.012),beat*0.35,0.06*build,"triangle");
+      bassNote(ctx,out,root/2,jt(t+beat*3.5,0.012),beat*0.35,0.06*build,"triangle");
+    }else if(trend==="citypop"){
+      /* City Pop：吉他切分扫弦感 + 贝斯八度律动 */
+      [0.5,1.5,2.5,3.5].forEach(function(bp,j){
+        pluckNote(ctx,out,voiced[j%voiced.length]*2,jt(t+bp*beat,0.015),jv(0.032*build,0.14));
+      });
+      [1,3].forEach(function(bp){bassNote(ctx,out,freq(root/2,12),jt(t+bp*beat,0.012),beat*0.4,0.05*build,"triangle");});
+    }else if(trend==="bedroom"){
+      /* bedroom pop：指弹吉他分解 + 轻微底噪，慵懒卧室感 */
+      [0,2,1,3,2,1].forEach(function(idx,j){
+        pluckNote(ctx,out,voiced[idx%voiced.length]*2,jt(t+j*seg/6,0.02),jv(0.03*build,0.16));
+      });
+      noiseHit(ctx,out,t,0.006,"lowpass",900,seg,0.4);
+    }else if(trend==="guofeng"||trend==="gufeng2"){
+      /* 国风/古风：五声音阶拨弦琶音 */
+      [0,2,4,7,9].forEach(function(sm,j){
+        if(trend==="gufeng2"&&j%2)return;
+        pluckNote(ctx,out,freq(root,sm+24),jt(t+j*seg/5,0.02),jv(0.034*build,0.14));
+      });
+      if(trend==="guofeng"&&late)kick(ctx,out,jt(t+2*beat,0.01),jv(0.09*build,0.1));
+    }else if(trend==="huayu"||trend==="duet"){
+      /* 华语大歌/对唱：副歌后半弦乐加层 + 轻军鼓推情绪 */
+      if(late){
+        padChord(ctx,out,root,quality,t,seg+0.25,0.02*build);
+        [1,3].forEach(function(bp){snare(ctx,out,jt(t+bp*beat,0.012),jv(0.04*build,0.12));});
+      }
+    }
+    /* emo 伤感抒情：只留钢琴+pad+贝斯长音，不加鼓，越空越伤感 */
   }
+  /* 结尾：主和弦钢琴琶音轻轻收住 */
+  var endT=startAt+q.duration-0.5;
+  [0,4,7,12].forEach(function(sm,j){
+    pianoNote(ctx,out,freq(rootBase,sm+12),jt(endT+j*0.22,0.015),jv(0.04,0.12),2.4);
+  });
 }
 /* 场景氛围：低音量配乐垫 + 标志性音效 */
 var MOODS={
@@ -1366,22 +1690,40 @@ function genderOfRole(role){
   if(/王子|船长|老板|教练|先生|爷爷|牛仔|侦探|他|爸|哥|弟|侍卫|绅士|队友|管家|主持人|校长|导师|科学家|大副|猎人/.test(role))return "male";
   return "female";
 }
-function speakChunks(text,pitch,rate,gender,token,done){
+function speakChunks(text,pitch,rate,gender,token,done,mood){
+  /* 按情绪分句：停顿长短、语调弧线、语速音量都随情绪和句位变化 */
+  var prof={
+    sad:{rate:0.96,pitchArc:-0.06,pause:1.55,vol:0.88},
+    romantic:{rate:0.98,pitchArc:0.03,pause:1.4,vol:0.92},
+    magic:{rate:0.99,pitchArc:0.05,pause:1.35,vol:0.95},
+    tense:{rate:1.0,pitchArc:-0.03,pause:1.2,vol:0.95},
+    heroic:{rate:1.01,pitchArc:0.06,pause:1.1,vol:1},
+    comic:{rate:1.02,pitchArc:0.07,pause:1.0,vol:1},
+    warm:{rate:0.99,pitchArc:0.02,pause:1.28,vol:0.95}
+  }[mood]||{rate:0.99,pitchArc:0,pause:1.22,vol:0.96};
+  /* 语速整体降到 0.82-0.90：角色原速率映射进这个区间，不再赶话 */
+  var baseRate=0.82+clamp(((rate||0.9)-0.8)/0.25,0,1)*0.08;
   var chunks=String(text).match(/[^，。！？…、：；,.!?;:]+[，。！？…、：；,.!?;:]?/g)||[text];
   var idx=0;
   function next(){
     if(token!==speakToken)return;
     if(idx>=chunks.length){if(done)done();return;}
-    var chunk=chunks[idx],isLast=idx===chunks.length-1;idx++;
-    var pause=/…/.test(chunk)?430:/[。！？!?]/.test(chunk)?270:/[：；;]/.test(chunk)?190:130;
+    var chunk=chunks[idx],isLast=idx===chunks.length-1;
+    var pos=chunks.length>1?idx/(chunks.length-1):0.5;idx++;
+    var pause=(/…/.test(chunk)?820:/[。！？!?]/.test(chunk)?540:/[：；;]/.test(chunk)?400:300)*prof.pause;
+    pause*=0.85+Math.random()*0.35;
     if(isLast)pause=0;
-    var p=pitch*(1-idx*0.012)*(1+(Math.random()*2-1)*0.02);
-    var r=rate*(1+(Math.random()*2-1)*0.03);
-    if(/[？?]/.test(chunk))p*=1.09;
-    if(/[！!]/.test(chunk)){p*=1.06;r*=1.05;}
-    if(/…/.test(chunk))r*=0.88;
+    var arc=1+prof.pitchArc*Math.sin(Math.PI*pos)-(isLast?0.035:0);
+    var p=pitch*arc*(1+(Math.random()*2-1)*0.025);
+    var r=baseRate*prof.rate*(0.985+0.03*Math.sin(Math.PI*pos))*(1+(Math.random()*2-1)*0.018);
+    if(/[？?]/.test(chunk))p*=1.08;
+    if(/[！!]/.test(chunk)){p*=1.05;r*=1.015;}
+    if(/…/.test(chunk)){r*=0.94;p*=0.97;}
+    if(idx===1)r*=0.98;
+    r=clamp(r,0.82,0.9);
     var u=new SpeechSynthesisUtterance(chunk.replace(/…+/g,""));
-    u.lang="zh-CN";u.pitch=clamp(p,0.3,2);u.rate=clamp(r,0.5,1.6);u.volume=1;
+    u.lang="zh-CN";u.pitch=clamp(p,0.3,2);u.rate=clamp(r,0.82,0.9);
+    u.volume=clamp(prof.vol*(0.92+0.13*Math.sin(Math.PI*pos)),0.55,1);
     var v=pickVoice(gender);if(v)u.voice=v;
     var advanced=false;
     function advance(){
@@ -1390,7 +1732,7 @@ function speakChunks(text,pitch,rate,gender,token,done){
     }
     u.onend=advance;u.onerror=advance;
     window.speechSynthesis.speak(u);
-    var est=charCount(chunk)/(4.3*r)*1000+700;
+    var est=charCount(chunk)/(3.9*r)*1000+950;
     extraTimers.push(setTimeout(advance,est));
   }
   next();
@@ -1412,7 +1754,7 @@ function playDialogue(q){
   function speakYou(){
     if(spoken||token!==speakToken)return;spoken=true;markYou();
     if(!("speechSynthesis" in window))return;
-    speakChunks(q.line,q.youPitch,q.youRate,genderOfRole(q.roleYou),token,null);
+    speakChunks(q.line,q.youPitch,q.youRate,genderOfRole(q.roleYou),token,null,q.mood);
   }
   function speakOther(){
     if(token!==speakToken)return;
@@ -1425,8 +1767,8 @@ function playDialogue(q){
     }
     window.speechSynthesis.cancel();
     speakChunks(q.otherLine,q.otherPitch,q.otherRate,genderOfRole(q.roleOther),token,function(){
-      extraTimers.push(setTimeout(speakYou,340));
-    });
+      extraTimers.push(setTimeout(speakYou,720));
+    },q.mood);
     extraTimers.push(setTimeout(speakYou,(q.demoOffset-0.85)*1000+2200));
   }
   extraTimers.push(setTimeout(speakOther,850));
@@ -1446,108 +1788,221 @@ function getReverb(ctx){
   return reverbBuf;
 }
 function playHumanVoice(q,startAt,out){
+  /* 连续声带合成，目标是真人哼唱抒情歌的质感：
+     - 声源以正弦基音+三角波为主，锯齿只留极低电平垫身体，高频锯齿感压掉
+     - 音高在音符间用 0.3-0.45 秒平滑滑行（portamento），提前起滑、连音不断
+     - 元音在一个长音内持续变形（啊→目标元音→哦收口），共振峰低Q柔和
+     - 颤音在长音后半段自然进入，气息/吸气/句首轻起/句尾渐弱
+     - 强弱随乐句起伏，轻微音高漂移与时值人性化，大厅混响+轻回声
+     宁可音色柔和模糊，也不要清脆电子感。 */
   var ctx=ac(),notes=q.notes||[];
   if(!notes.length)return;
-  var bus=ctx.createGain();bus.gain.value=0.92;bus.connect(out);
+  var bus=ctx.createGain();bus.gain.value=0.95;bus.connect(out);
+  /* 柔化总线：整体低通压高频 */
+  var soften=ctx.createBiquadFilter();soften.type="lowpass";
+  soften.frequency.value=q.vowel==="hum"?1200:1750;soften.Q.value=0.3;
   var conv=ctx.createConvolver();conv.buffer=getReverb(ctx);
-  var wet=ctx.createGain();wet.gain.value=q.cat==="classical"?0.26:0.17;
-  bus.connect(conv);conv.connect(wet);wet.connect(out);
-  var delay=ctx.createDelay(1);delay.delayTime.value=0.27;
-  var fb=ctx.createGain();fb.gain.value=0.3;
-  var dlp=ctx.createBiquadFilter();dlp.type="lowpass";dlp.frequency.value=1800;
-  var dwet=ctx.createGain();dwet.gain.value=0.06;
-  bus.connect(delay);delay.connect(dlp);dlp.connect(fb);fb.connect(delay);
+  var wet=ctx.createGain();wet.gain.value=q.cat==="classical"?0.3:0.24;
+  soften.connect(bus);
+  soften.connect(conv);conv.connect(wet);wet.connect(out);
+  var delay=ctx.createDelay(1);delay.delayTime.value=0.31;
+  var fb=ctx.createGain();fb.gain.value=0.22;
+  var dlp=ctx.createBiquadFilter();dlp.type="lowpass";dlp.frequency.value=1200;
+  var dwet=ctx.createGain();dwet.gain.value=0.04;
+  soften.connect(delay);delay.connect(dlp);dlp.connect(fb);fb.connect(delay);
   delay.connect(dwet);dwet.connect(out);
-  var formants=VOWELS[q.vowel]||VOWELS.ah;
+  var targetVowel=VOWELS[q.vowel]||VOWELS.ah;
+  var openVowel=VOWELS.ah,closeVowel=VOWELS.oh;
   var chan=ctx.createGain();
-  var fFilters=formants.map(function(fr,i){
-    var f=ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=fr;f.Q.value=[5,7,9][i];
-    var g=ctx.createGain();g.gain.value=[0.95,0.5,0.22][i];
-    chan.connect(f);f.connect(g);g.connect(bus);return f;
+  var fFilters=[0,1,2].map(function(i){
+    var f=ctx.createBiquadFilter();f.type="bandpass";
+    f.frequency.value=targetVowel[i];
+    f.Q.value=[1.4,1.9,2.4][i];
+    var g=ctx.createGain();g.gain.value=[0.85,0.4,0.16][i];
+    chan.connect(f);f.connect(g);g.connect(soften);return f;
   });
   var body=ctx.createBiquadFilter();body.type="lowpass";
-  body.frequency.value=q.vowel==="hum"?1400:2900;
-  var bodyG=ctx.createGain();bodyG.gain.value=q.vowel==="hum"?0.5:0.3;
-  chan.connect(body);body.connect(bodyG);bodyG.connect(bus);
-  var osc=track(ctx.createOscillator());osc.type="sawtooth";
+  body.frequency.value=q.vowel==="hum"?1050:1500;
+  var bodyG=ctx.createGain();bodyG.gain.value=q.vowel==="hum"?0.6:0.42;
+  chan.connect(body);body.connect(bodyG);bodyG.connect(soften);
+  /* 声带源：正弦基音(主) + 三角(厚度) + 极弱锯齿垫底 + 次八度 */
+  var fund=track(ctx.createOscillator());fund.type="sine";
+  var fundG=ctx.createGain();fundG.gain.value=0.62;
+  var tri=track(ctx.createOscillator());tri.type="triangle";tri.detune.value=4;
+  var triG=ctx.createGain();triG.gain.value=0.34;
+  var saw=track(ctx.createOscillator());saw.type="sawtooth";saw.detune.value=-3;
+  var sawF=ctx.createBiquadFilter();sawF.type="lowpass";sawF.frequency.value=820;
+  var sawG=ctx.createGain();sawG.gain.value=0.10;
   var sub=track(ctx.createOscillator());sub.type="sine";
   var subG=ctx.createGain();subG.gain.value=0.16;
   var voiceG=ctx.createGain();voiceG.gain.value=0;
-  osc.connect(voiceG);sub.connect(subG);subG.connect(voiceG);voiceG.connect(chan);
+  fund.connect(fundG);fundG.connect(voiceG);
+  tri.connect(triG);triG.connect(voiceG);
+  saw.connect(sawF);sawF.connect(sawG);sawG.connect(voiceG);
+  sub.connect(subG);subG.connect(voiceG);voiceG.connect(chan);
+  var allOsc=[fund,tri,saw,sub];
+  function glideFreq(fromFr,toFr,t0,t1){
+    allOsc.forEach(function(o,oi){
+      var mult=oi===3?0.5:1;
+      o.frequency.setValueAtTime(Math.max(30,fromFr*mult),t0);
+      o.frequency.exponentialRampToValueAtTime(Math.max(30,toFr*mult),t1);
+    });
+  }
+  /* 气息：持续气声 + 句前吸气（在呼吸停顿里听得见）+ 句尾呼气 */
   var breath=track(ctx.createBufferSource());breath.buffer=getNoise(ctx);breath.loop=true;
-  var breathF=ctx.createBiquadFilter();breathF.type="bandpass";breathF.frequency.value=2600;breathF.Q.value=0.6;
+  var breathF=ctx.createBiquadFilter();breathF.type="bandpass";breathF.frequency.value=1900;breathF.Q.value=0.45;
   var breathG=ctx.createGain();breathG.gain.value=0;
-  breath.connect(breathF);breathF.connect(breathG);breathG.connect(bus);
+  breath.connect(breathF);breathF.connect(breathG);breathG.connect(soften);
   var lfo=track(ctx.createOscillator());lfo.type="sine";
-  lfo.frequency.setValueAtTime(5.1+Math.random()*0.7,startAt);
-  lfo.frequency.linearRampToValueAtTime(5.6+Math.random()*0.8,startAt+q.duration);
+  lfo.frequency.setValueAtTime(4.6+Math.random()*0.4,startAt);
+  lfo.frequency.linearRampToValueAtTime(5.0+Math.random()*0.5,startAt+q.duration);
   var lfoG=ctx.createGain();lfoG.gain.value=0;
-  lfo.connect(lfoG);lfoG.connect(osc.detune);lfoG.connect(sub.detune);
-  var lines=q.lyrics&&q.lyrics.length?q.lyrics:[""];
-  var totalChars=lines.reduce(function(a,l){return a+Math.max(1,l.length);},0);
-  var phraseStart={},acc=0;
-  lines.forEach(function(l){
-    phraseStart[Math.min(notes.length-1,Math.round(acc/totalChars*notes.length))]=1;
-    acc+=Math.max(1,l.length);
-  });
+  lfo.connect(lfoG);
+  allOsc.forEach(function(o){lfoG.connect(o.detune);});
+  /* 乐句划分：优先用重构时存下的精确句首 */
+  var phraseStart={};
+  if(q._phraseStarts&&q._phraseStarts.length){
+    q._phraseStarts.forEach(function(i){phraseStart[i]=1;});
+  }else{
+    var lines=q.lyrics&&q.lyrics.length?q.lyrics:[""];
+    var totalChars=lines.reduce(function(a,l){return a+Math.max(1,l.length);},0),acc=0;
+    lines.forEach(function(l){
+      phraseStart[Math.min(notes.length-1,Math.round(acc/totalChars*notes.length))]=1;
+      acc+=Math.max(1,l.length);
+    });
+  }
   phraseStart[0]=1;
+  var phraseIdxOf={},phraseNo=0;
+  notes.forEach(function(n,i){if(phraseStart[i]&&i>0)phraseNo++;phraseIdxOf[i]=phraseNo;});
+  var phraseLens={},phrasePos={},seen={};
+  notes.forEach(function(n,i){
+    var ph=phraseIdxOf[i];
+    phraseLens[ph]=(phraseLens[ph]||0)+1;
+    phrasePos[i]=seen[ph]||0;seen[ph]=(seen[ph]||0)+1;
+  });
   var peakSemi=Math.max.apply(null,notes.map(function(n){return n[2];}));
   var prevSemi=null;
   notes.forEach(function(n,i){
-    var jitter=i===0?0:(Math.random()*2-1)*0.02;
-    var t=startAt+n[0]+jitter,dur=n[1],semi=n[2];
+    var jitter=i===0?0:(Math.random()*2-1)*0.035;
+    var t=startAt+n[0]+jitter;
+    var dur=n[1]*(1+(Math.random()*2-1)*0.03),semi=n[2];
     var fr=freq(q.baseFreq,semi);
     var isPhraseStart=!!phraseStart[i];
     var isPhraseEnd=i===notes.length-1||!!phraseStart[i+1];
+    var pLen=phraseLens[phraseIdxOf[i]]||1;
+    var pPos=pLen>1?phrasePos[i]/(pLen-1):0.5;
+    /* 音高连续滑行：句首从下方轻轻滑入；句内提前0.14秒起滑、0.34秒滑到，
+       大跳滑得更久带一点过冲再落定，绝不逐音跳变 */
     if(prevSemi===null||isPhraseStart){
-      osc.frequency.setValueAtTime(freq(q.baseFreq,semi-0.85),t);
-      sub.frequency.setValueAtTime(freq(q.baseFreq,semi-0.85)/2,t);
-      osc.frequency.exponentialRampToValueAtTime(fr,t+Math.min(0.13,dur*0.45));
-      sub.frequency.exponentialRampToValueAtTime(fr/2,t+Math.min(0.13,dur*0.45));
+      var scoop=0.7+Math.random()*0.5;
+      glideFreq(freq(q.baseFreq,semi-scoop),fr,t,t+Math.min(0.42,dur*0.55));
     }else{
-      var glide=Math.min(0.1,dur*0.4,0.03+Math.abs(semi-prevSemi)*0.012);
-      osc.frequency.setValueAtTime(freq(q.baseFreq,prevSemi),t);
-      sub.frequency.setValueAtTime(freq(q.baseFreq,prevSemi)/2,t);
-      osc.frequency.exponentialRampToValueAtTime(fr,t+glide);
-      sub.frequency.exponentialRampToValueAtTime(fr/2,t+glide);
+      var leap=Math.abs(semi-prevSemi);
+      var glideDur=clamp(0.3+leap*0.02,0.3,0.48);
+      var over=semi+(leap>=7?(semi>prevSemi?0.16:-0.16):0);
+      glideFreq(freq(q.baseFreq,prevSemi),freq(q.baseFreq,over),t-0.14,t-0.14+glideDur);
+      if(leap>=7)allOsc.forEach(function(o,oi){
+        o.frequency.setTargetAtTime(fr*(oi===3?0.5:1),t-0.14+glideDur,0.06);
+      });
     }
-    osc.detune.setTargetAtTime((Math.random()*2-1)*7,t,0.05);
-    if(isPhraseEnd&&dur>0.3){
-      osc.frequency.setTargetAtTime(freq(q.baseFreq,semi-0.55),t+dur*0.78,0.06);
-      sub.frequency.setTargetAtTime(freq(q.baseFreq,semi-0.55)/2,t+dur*0.78,0.06);
-    }
-    var shift=1+(semi-7)*0.009+(Math.random()*2-1)*0.04;
-    fFilters.forEach(function(f,fi){
-      f.frequency.setTargetAtTime(formants[fi]*shift,t,0.06);
+    /* 长音中途音高轻微漂移，不钉死在格子上 */
+    allOsc.forEach(function(o,oi){
+      var baseDet=oi===1?4:oi===2?-3:0;
+      o.detune.setTargetAtTime(baseDet+(Math.random()*2-1)*6,t+dur*0.35,0.14);
+      o.detune.setTargetAtTime(baseDet+(Math.random()*2-1)*4,t+dur*0.75,0.14);
     });
-    body.frequency.setTargetAtTime((q.vowel==="hum"?1400:2600)+semi*45,t,0.08);
-    var level=0.5*(0.86+0.2*(semi/Math.max(1,peakSemi)))*(1+(Math.random()*2-1)*0.06);
-    if(isPhraseStart)level*=0.92;
-    if(isPhraseEnd)level*=0.85;
-    var attack=isPhraseStart?0.07:0.035;
-    voiceG.gain.setValueAtTime(level*0.38,t);
-    voiceG.gain.linearRampToValueAtTime(level,t+attack);
-    voiceG.gain.setTargetAtTime(level*0.84,t+attack+0.03,0.09);
+    if(isPhraseEnd&&dur>0.4){
+      allOsc.forEach(function(o,oi){
+        o.frequency.setTargetAtTime(freq(q.baseFreq,semi-0.5)*(oi===3?0.5:1),t+dur*0.82,0.1);
+      });
+    }
+    /* 元音持续变形：啊(开口)→目标元音→哦(收口)，整个长音内慢慢 morph */
+    var shift=1+(semi-7)*0.008;
+    fFilters.forEach(function(f,fi){
+      var vOpen=openVowel[fi]*shift,vTgt=targetVowel[fi]*shift,vClose=closeVowel[fi]*shift;
+      f.frequency.setValueAtTime(isPhraseStart?vOpen:(vOpen+vTgt)/2,Math.max(startAt,t-0.05));
+      f.frequency.linearRampToValueAtTime(vTgt,t+dur*0.55);
+      f.frequency.linearRampToValueAtTime(isPhraseEnd?vClose:(vTgt+vClose)/2,t+dur);
+    });
+    body.frequency.setTargetAtTime((q.vowel==="hum"?1000:1350)+semi*32+pPos*160,t,0.16);
+    soften.frequency.setTargetAtTime((q.vowel==="hum"?1150:1600)+semi*26+pPos*220,t,0.18);
+    /* 强弱随乐句起伏：起句轻、中段推、峰值最亮、句尾渐弱收音 */
+    var arc=0.84+0.3*Math.sin(Math.PI*clamp(pPos,0,1));
+    var level=0.46*arc*(0.9+0.16*(semi/Math.max(1,peakSemi)))*(1+(Math.random()*2-1)*0.07);
+    if(isPhraseStart)level*=0.88;
+    if(isPhraseEnd)level*=0.84;
+    if(isPhraseStart||i===0){
+      voiceG.gain.setValueAtTime(0.001,Math.max(startAt,t-0.02));
+      voiceG.gain.linearRampToValueAtTime(level,t+0.2); /* 句首轻起音 */
+    }else{
+      /* 连音只轻轻凹一点做字头，气息不断 */
+      voiceG.gain.setTargetAtTime(level*0.9,t-0.05,0.05);
+      voiceG.gain.setTargetAtTime(level,t+0.1,0.07);
+    }
+    voiceG.gain.setTargetAtTime(level*0.88,t+0.24,0.16);
     if(isPhraseEnd){
-      voiceG.gain.setValueAtTime(level*0.84,t+Math.max(attack,dur-0.14));
-      voiceG.gain.linearRampToValueAtTime(0.001,t+dur+0.06);
+      voiceG.gain.setValueAtTime(level*0.88,t+Math.max(0.24,dur-0.3));
+      voiceG.gain.linearRampToValueAtTime(0.001,t+dur+0.12);
     }
-    breathG.gain.setTargetAtTime(q.vowel==="hum"?0.004:0.011,t,0.05);
+    /* 气息：呼吸停顿里吸气、唱时持续轻气声、句尾呼气 */
+    if(isPhraseStart&&q.vowel!=="hum"){
+      var inhaleAt=Math.max(startAt,t-0.42);
+      breathF.frequency.setValueAtTime(1300,inhaleAt);
+      breathF.frequency.linearRampToValueAtTime(2300,t);
+      breathG.gain.setValueAtTime(0.001,inhaleAt);
+      breathG.gain.linearRampToValueAtTime(0.034,Math.max(startAt+0.01,t-0.06));
+      breathG.gain.linearRampToValueAtTime(0.011,t+0.14);
+    }
+    breathG.gain.setTargetAtTime(q.vowel==="hum"?0.003:0.007+level*0.012,t+0.08,0.1);
     if(isPhraseEnd&&i<notes.length-1){
-      breathG.gain.setValueAtTime(0.028,t+dur-0.02);
-      breathG.gain.linearRampToValueAtTime(0.006,t+dur+0.16);
+      breathG.gain.setValueAtTime(0.024,t+dur-0.03);
+      breathG.gain.linearRampToValueAtTime(0.003,t+dur+0.3);
     }
-    var vibDepth=(8+40*(q.vibrato!=null?q.vibrato:0.55))*clamp((dur-0.16)/0.55,0,1);
-    lfoG.gain.setValueAtTime(0,t);
-    lfoG.gain.linearRampToValueAtTime(vibDepth,t+Math.min(dur*0.75,0.45));
-    lfoG.gain.setTargetAtTime(vibDepth*0.4,t+dur*0.85,0.05);
+    /* 颤音：长音后半段才自然进入，深度渐变、每音随机 */
+    var vibBase=(q.vibrato!=null?q.vibrato:0.55);
+    var vibDepth=(4+30*vibBase)*clamp((dur-0.45)/0.7,0,1)*(0.75+Math.random()*0.5);
+    var vibDelay=dur*0.48;
+    lfoG.gain.setValueAtTime(0,Math.max(startAt,t-0.05));
+    lfoG.gain.setValueAtTime(0,t+vibDelay);
+    lfoG.gain.linearRampToValueAtTime(vibDepth,t+Math.min(dur*0.95,vibDelay+0.5));
+    lfoG.gain.setTargetAtTime(vibDepth*0.3,t+dur*0.96,0.06);
     prevSemi=semi;
   });
-  var end=startAt+q.duration+0.25;
-  voiceG.gain.setTargetAtTime(0,end-0.2,0.05);
-  breathG.gain.setTargetAtTime(0,end-0.15,0.04);
-  osc.start(startAt);sub.start(startAt);breath.start(startAt);lfo.start(startAt);
-  osc.stop(end+0.3);sub.stop(end+0.3);breath.stop(end+0.3);lfo.stop(end+0.3);
+  var end=startAt+q.duration+0.35;
+  voiceG.gain.setTargetAtTime(0,end-0.25,0.06);
+  breathG.gain.setTargetAtTime(0,end-0.18,0.05);
+  allOsc.forEach(function(o){o.start(startAt);o.stop(end+0.4);});
+  breath.start(startAt);breath.stop(end+0.4);
+  lfo.start(startAt);lfo.stop(end+0.4);
+}
+
+function playHarmonyVoice(q,startAt,out){
+  /* 对唱和声：第二声部在主唱三度下方滑音跟唱，副歌后半进入，音量更轻 */
+  var ctx=ac(),notes=q.notes||[];if(!notes.length)return;
+  var g=ctx.createGain();g.gain.value=0;
+  var f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=1400;
+  g.connect(f);f.connect(out);
+  var o1=track(ctx.createOscillator());o1.type="sine";
+  var o2=track(ctx.createOscillator());o2.type="triangle";o2.detune.value=5;
+  var g2=ctx.createGain();g2.gain.value=0.4;
+  o1.connect(g);o2.connect(g2);g2.connect(g);
+  var half=q.duration*0.42,prev=null;
+  notes.forEach(function(n){
+    var t=startAt+n[0],fr=freq(q.baseFreq,n[2]-4);
+    if(prev===null||n[0]>=half&&prev<half){
+      o1.frequency.setValueAtTime(fr*0.97,t);
+      o2.frequency.setValueAtTime(fr*0.97,t);
+    }
+    o1.frequency.exponentialRampToValueAtTime(fr,t+Math.min(0.4,n[1]*0.6));
+    o2.frequency.exponentialRampToValueAtTime(fr,t+Math.min(0.4,n[1]*0.6));
+    prev=n[0];
+  });
+  g.gain.setValueAtTime(0,startAt);
+  g.gain.linearRampToValueAtTime(0.11,startAt+half+0.5);
+  g.gain.setValueAtTime(0.11,startAt+Math.max(half+0.5,q.duration-0.6));
+  g.gain.linearRampToValueAtTime(0,startAt+q.duration+0.1);
+  o1.start(startAt);o2.start(startAt);
+  o1.stop(startAt+q.duration+0.3);o2.stop(startAt+q.duration+0.3);
 }
 function playMelody(q){
   origStop();stopExtra();
@@ -1555,6 +2010,7 @@ function playMelody(q){
   if(q.bandStyle)scheduleBand(q,start,1);
   else newMaster(1);
   playHumanVoice(q,start,extraMaster);
+  if(q.trendKey==="duet")playHarmonyVoice(q,start,extraMaster);
   return q.duration;
 }
 
@@ -1567,15 +2023,15 @@ function playBirdIntro(q){
   if(typeof document!=="undefined"){
     var o=document.querySelector(".otherline");if(o)o.classList.add("playing");
   }
-  [0.25,1.0,1.75].forEach(function(d,phrase){
-    var base=1500+phrase*520;
+  [0.3,1.15,2.0].forEach(function(d,phrase){
+    var base=1320+phrase*440;
     [0,0.16,0.34].forEach(function(dd,j){
       var bo=track(ctx.createOscillator());bo.type="sine";
       var tt=start+d+dd;
       bo.frequency.setValueAtTime(base+j*260,tt);
       bo.frequency.linearRampToValueAtTime(base+620+j*300,tt+0.08);
       bo.frequency.linearRampToValueAtTime(base+180+j*260,tt+0.15);
-      var bg=ctx.createGain();bg.gain.setValueAtTime(0.075,tt);
+      var bg=ctx.createGain();bg.gain.setValueAtTime(0.052,tt);
       bg.gain.exponentialRampToValueAtTime(0.001,tt+0.17);
       bo.connect(bg);bg.connect(out);bo.start(tt);bo.stop(tt+0.2);
     });
@@ -1638,6 +2094,9 @@ window.GameExtra={
   stopExtra:stopExtra,
   poolFor:poolFor,
   buildDeck:buildDeck,
+  mixQuota:mixQuota,
+  BPM_RANGE:BPM_RANGE,
+  TRENDS:TRENDS,
   LEVEL_NAMES:LEVEL_NAMES,
   highlightLyrics:highlightLyrics,
   clearHighlights:clearHighlights
@@ -2023,8 +2482,13 @@ function settingsHTML(editable){
   LEVEL_UI.forEach(function(l){
     h+='<button class="chip'+(curLevel===l[0]?" sel":"")+'" '+(editable?'data-level="'+l[0]+'"':"disabled")+">"+l[0]+"级 "+l[1]+"</button>";
   });
+  var bpmRange=C.BPM_RANGE[curLevel]||[66,84];
+  var mixNote=curCat==="mix"?({3:"混合3轮：流行唱歌2 + 其他1（电影/对话/古典/拟声轮换）",
+    5:"混合5轮：流行唱歌3 + 电影1 + 其他1（对话/古典/拟声轮换）",
+    8:"混合8轮：流行唱歌4 + 电影2 + 搞笑对话1 + 古典/拟声1（轮换）",
+    12:"混合12轮：流行唱歌6 + 电影3 + 搞笑对话1 + 古典1 + 拟声1"}[showRounds]||"混合：流行唱歌为主，其他类型都配一点")+"，什么都配一点。":"";
   h+='</div></div><div class="levelnote">当前 <b>'+levelLabel(curLevel)+'</b>：该级别共 <b>'+pool.length+
-     ' 道</b>可选题（其中流行唱歌专属曲目 '+singPool+' 首）。级别越高音域越宽、高音越高、转音越密、节奏越快。一局内抽题不重复，优先抽你没玩过的，<b>绝不混入其他级别</b>';
+     ' 道</b>可选题（其中流行唱歌专属曲目 '+singPool+' 首，参考现在流行的音乐，慢速舒适区约 '+bpmRange[0]+'–'+bpmRange[1]+' BPM，每级12首覆盖12种热歌风格各1首，副歌约15秒hook段、长音为主、乐句间留明显呼吸、一句一句唱清楚）。级别越高音域越宽、高音越高、长音越难托、情感越满，不靠赶速度。'+mixNote+'一局内抽题不重复，优先抽你没玩过的，<b>绝不混入其他级别</b>';
   if(pool.length<12)
     h+='。本级「'+C.CATEGORY_LABEL[curCat]+'」只有 '+pool.length+' 道，为保证全是本级且不重复，最多玩 <b>'+maxPlay+' 轮</b>，超过的轮次已禁用'+
        (curRounds>pool.length?'，你选的 '+curRounds+' 轮已自动改为 '+showRounds+' 轮':'')+'；想玩更多轮可选流行唱歌（每级12首）或混合';
@@ -2068,7 +2532,7 @@ function renderHome(netMsg){
   if(!G){
     $("#app").innerHTML=
     (netMsg?'<div class="notice">'+esc(netMsg)+"</div>":"")+
-    '<section class="card"><h2>开玩</h2><p class="hint">160道题，流行音乐为主，1–8级难度：96道流行唱歌（每级12首专属曲目，华语抒情、R&B转音、K-pop、欧美流行、抓耳神曲、电子、独立、摇滚、说唱、古风、校园、失恋、励志、爵士、民谣、公主童话，原创副歌带完整伴奏）、24道电影经典片段（公主对小鸟高音对唱、雨中告白、车站送别、宫斗谍战等），另有搞笑对话16、古典哼唱8、拟声16。选最难的8级，8轮或12轮出的全是8级曲目、把该级别曲目过一遍且不重复，绝不混入其他级别；跨局也优先抽没玩过的。</p>'+
+    '<section class="card"><h2>开玩</h2><p class="hint">160道题，参考现在流行的音乐，1–8级难度：96道流行唱歌（每级12首，正好覆盖12种当下风格各1首——国风大气、伤感抒情、华语大歌、抖音hook神曲、pop-R&B、soul ballad、K-pop anthem、对唱和声、bedroom pop、City Pop、古风、拉丁律动；每首都是约15秒可循环的原创hook副歌，四和弦进行+钢琴/吉他+贝斯+轻鼓律动+pad的流行制作，副歌后半加层，速度保持慢速舒适区、长音为主、乐句间留呼吸、歌词一句一句唱清楚）、24道电影经典片段（公主对小鸟高音对唱、雨中告白、车站送别、宫斗谍战等），另有搞笑对话16、古典哼唱8、拟声16。点「混合」什么都配一点且以流行唱歌为主（8轮=4流行+2电影+1对话+1古典/拟声）。选最难的8级，出的全是8级曲目且不重复，绝不混入其他级别；跨局也优先抽没玩过的。</p>'+
     '<label class="fld">你的昵称<input id="nick" maxlength="12" placeholder="比如：小瑞" value="'+esc(myName)+'"></label>'+
     '<button class="big primary" id="btnCreate">创建房间，喊朋友来</button>'+
     '<div class="joinrow"><input id="joinCode" maxlength="6" placeholder="输入6位房间码" autocomplete="off">'+
@@ -2196,7 +2660,7 @@ function renderRound(){
     (q.emotion?'<p class="hint">情绪：'+esc(q.emotion)+"</p>":"")+
     (q.kind==="dialogue"?'<p class="hint">听示范时先听对方台词，再听你的示范句；录音时只说大字台词。</p>':"")+
     (q.birdIntro?'<p class="hint">先听小鸟一句比一句高地回唱，再听公主的高音示范；录音时只唱公主这段，伴奏可跟唱。</p>':"")+
-    (q.cat==="singing"?'<p class="hint">'+esc(q.styleLabel||"流行唱歌")+'，完整现代伴奏（鼓机、贝斯、合成器、钢琴/吉他，律动带摇摆和力度变化），人声示范带滑音、颤音、气息和呼吸，歌词逐字高亮。</p>':"")+
+    (q.cat==="singing"?'<p class="hint">'+esc(q.styleLabel||"流行唱歌")+'，约 '+q.bpm+' BPM，约15秒hook副歌，像现在流行的歌那样一句一句唱：长音托住、乐句间换气。制作：'+esc(q.prodLabel||"四和弦进行+钢琴/吉他+贝斯+轻鼓+pad，副歌加层")+'。人声示范是连续滑音的哼唱感，带气息、吸气和句尾收音，歌词逐字高亮。</p>':"")+
     (q.cat==="classical"?'<p class="hint">公有领域古典旋律，钢琴/弦乐伴奏 + 人声哼唱示范。</p>':"")+
     '<canvas id="contour" aria-label="原声音调曲线"></canvas>'+
     '<p class="hint">曲线是原声的音调走向，底纹是有声音的段落。'+esc(q.hint)+"</p>"+
