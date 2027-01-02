@@ -90,6 +90,9 @@ button{font-family:inherit}
 .levelnote{background:#fdf0d5;border:2px solid #f0dcae;border-radius:14px;padding:10px 13px;margin:10px 0;font-size:15px;line-height:1.55}
 .levelnote b{color:#b93a28}
 .waiting{text-align:center;color:#8a7a5f;font-size:16px;padding:10px 0}
+.playstatus{display:none;margin:0 0 10px;padding:11px 14px;border-radius:13px;font-size:15.5px;line-height:1.55;background:#e6faf5;color:#0b6e63}
+.playstatus.show{display:block}
+.playstatus.err{background:#ffe1da;color:#8c2b1a;font-weight:600}
 .linkbtn{display:block;margin:14px auto 0;background:none;border:0;color:#8a7a5f;font-size:15px;
   text-decoration:underline;cursor:pointer;min-height:44px;padding:8px 16px}
 .roundhead{display:flex;justify-content:space-between;align-items:center;color:#8a7a5f;font-weight:700;margin-bottom:6px}
@@ -261,24 +264,87 @@ function buildDeck(cat,level,rounds,recent){
 }
 
 /* ---------- 音频播放（真实录音文件，按需加载） ---------- */
-var audioEl=null,currentQ=null;
+/* 根因修复：单文件导出曾把 mp3 内联成 data:application/octet-stream，
+   Chrome/Edge 会以 MEDIA_ERR_SRC_NOT_SUPPORTED 拒绝播放且旧代码吞掉了报错，
+   表现为进度在走但完全无声。播放前统一纠正 data URI 的 MIME 为 audio/mpeg，
+   这样即使导出工具再写错类型，页面自己也能播。 */
+function normalizeAudioSrc(file){
+  if(typeof file!=="string")return file;
+  var m=file.match(/^data:([^;,]*)(;base64,[\s\S]*)$/);
+  if(m&&m[1].indexOf("audio/")!==0)return "data:audio/mpeg"+m[2];
+  return file;
+}
+var audioEl=null,currentQ=null,loadedQid=null,playWatchdog=null;
+var playState={status:"idle",message:"",qid:null},playSubs=[];
+function setPlayState(status,message){
+  playState={status:status,message:message||"",qid:currentQ?currentQ.id:null};
+  playSubs.forEach(function(fn){try{fn(playState);}catch(e){}});
+}
+function getPlayState(){return playState;}
+function subscribePlay(fn){playSubs.push(fn);}
+function getAudioElement(){return ensureAudio();}
+function playErrorMessage(err){
+  var name=err&&err.name?err.name:"";
+  if(name==="NotAllowedError")return "浏览器拦下了这次播放，再点一次「听真实原声」就能播。";
+  if(name==="NotSupportedError")return "这条录音没被浏览器认出来，播不了。再点一次重试；还不行就换一题，或告诉豆豆这道题的名字。";
+  if(name==="AbortError")return "播放被打断了，再点一次「听真实原声」重试。";
+  return "录音播放失败"+(name?"（"+name+"）":"")+"，再点一次「听真实原声」重试；还不行检查一下网络和音量。";
+}
 function ensureAudio(){
-  if(!audioEl){audioEl=new Audio();audioEl.preload="auto";}
+  if(!audioEl){
+    audioEl=new Audio();
+    audioEl.preload="auto";
+    audioEl.muted=false;audioEl.volume=1;
+    try{audioEl.setAttribute("playsinline","");}catch(e){}
+    audioEl.addEventListener("playing",function(){
+      clearTimeout(playWatchdog);
+      setPlayState("playing","正在播放原声，仔细听…");
+    });
+    audioEl.addEventListener("ended",function(){setPlayState("ended","原声播完了，可以重听，或开始模仿。");});
+    audioEl.addEventListener("error",function(){
+      if(!currentQ)return;
+      clearTimeout(playWatchdog);
+      var code=audioEl.error?audioEl.error.code:0;
+      setPlayState("error",code===4
+        ?"这条录音没被浏览器认出来，播不了。再点一次重试；还不行就换一题，或告诉豆豆这道题的名字。"
+        :"录音加载失败，再点一次「听真实原声」重试；还不行检查一下网络。");
+    });
+  }
   return audioEl;
 }
 function preloadQuestion(q){
-  try{var a=new Audio();a.preload="auto";a.src=q.file;}catch(e){}
+  if(!q||typeof q.file!=="string"||q.file.indexOf("data:")===0)return; /* 内联音频无需预载 */
+  try{var a=new Audio();a.preload="auto";a.src=normalizeAudioSrc(q.file);}catch(e){}
 }
 function playTarget(q){
   var a=ensureAudio();currentQ=q;
-  if(a.src.indexOf(q.file)<0||a.ended){a.src=q.file;}
+  a.muted=false;a.volume=1;
+  if(loadedQid!==q.id||a.ended||a.error){
+    a.src=normalizeAudioSrc(q.file);
+    loadedQid=q.id;
+  }
   try{a.currentTime=0;}catch(e){}
-  var p=a.play();
-  if(p&&p.catch)p.catch(function(){});
+  setPlayState("loading","正在加载录音…");
+  clearTimeout(playWatchdog);
+  playWatchdog=setTimeout(function(){
+    if(currentQ===q&&playState.status==="loading"&&a.currentTime===0){
+      setPlayState("error","录音一直没加载出来，再点一次「听真实原声」重试；还不行检查一下网络和音量。");
+    }
+  },6000);
+  var p;
+  try{p=a.play();}catch(err){clearTimeout(playWatchdog);setPlayState("error",playErrorMessage(err));return q.duration;}
+  if(p&&p.catch)p.catch(function(err){
+    /* 被新一次播放/停止打断的 AbortError 不算失败 */
+    if(err&&err.name==="AbortError"&&!a.paused)return;
+    clearTimeout(playWatchdog);
+    setPlayState("error",playErrorMessage(err));
+  });
   return q.duration;
 }
 function stopTargetSpeech(){
+  clearTimeout(playWatchdog);
   if(audioEl){try{audioEl.pause();audioEl.currentTime=0;}catch(e){}}
+  if(playState.status==="playing"||playState.status==="loading")setPlayState("idle","");
 }
 function playProgress(){
   if(!audioEl||!currentQ)return -1;
@@ -501,6 +567,8 @@ window.Core={QUESTIONS:QUESTIONS,CATEGORY_LABEL:CATEGORY_LABEL,LEVEL_NAMES:LEVEL
   ROUND_OPTIONS:ROUND_OPTIONS,questionById:questionById,poolFor:poolFor,maxRounds:maxRounds,
   feasibleRounds:feasibleRounds,buildDeck:buildDeck,mixQuota:mixQuota,
   playTarget:playTarget,stopTargetSpeech:stopTargetSpeech,playProgress:playProgress,
+  getPlayState:getPlayState,subscribePlay:subscribePlay,getAudioElement:getAudioElement,
+  normalizeAudioSrc:normalizeAudioSrc,
   preloadQuestion:preloadQuestion,targetSemiAt:targetSemiAt,targetEnvAt:targetEnvAt,
   analyzeRecording:analyzeRecording,detectPitch:detectPitch,audioCtx:audioCtx,
   requestMic:requestMic,getMicStream:getMicStream,getMicState:getMicState,
@@ -942,6 +1010,8 @@ function renderHome(netMsg){
     '<button class="big" id="btnJoin">加入房间</button></div>'+
     '<div class="altrow"><button class="big ghost" id="btnSingle">单人练习</button>'+
     '<button class="big ghost" id="btnLocal">同设备轮流玩</button></div>'+
+    '<button class="big ghost" id="btnSoundTest">试听一条原声（测一下有没有声音）</button>'+
+    '<p class="playstatus" id="playStatus" role="status"></p>'+
     '<button class="linkbtn" id="btnCredits">音频素材来源（每条录音的作者与授权）</button>'+
     '<div id="localBox" style="display:none"><label class="fld">玩家名字（一行一个，2-8人）'+
     '<textarea id="localNames" rows="4">玩家1\n玩家2\n玩家3</textarea></label>'+
@@ -958,6 +1028,8 @@ function renderHome(netMsg){
     };
     $("#btnLocal").onclick=function(){var b=$("#localBox");b.style.display=b.style.display==="none"?"block":"none";};
     $("#btnCredits").onclick=renderCredits;
+    playStatusQid=C.QUESTIONS[0].id;
+    $("#btnSoundTest").onclick=function(){C.playTarget(C.QUESTIONS[0]);renderPlayStatus();};
     $("#btnLocalStart").onclick=function(){
       var names=$("#localNames").value.split("\n").map(function(s){return s.trim();}).filter(Boolean).slice(0,8);
       if(names.length<2){toast("至少写2个玩家名字");return;}
@@ -1033,12 +1105,23 @@ function drawContour(progress){
   }
 }
 var playTimer=null;
+var playStatusQid=null;
+function renderPlayStatus(){
+  var el=$("#playStatus");if(!el)return;
+  var st=C.getPlayState();
+  if(!st.message||(st.status!=="error"&&playStatusQid&&st.qid!==playStatusQid)){el.className="playstatus";el.textContent="";return;}
+  el.className="playstatus show"+(st.status==="error"?" err":"");
+  el.textContent=st.message;
+}
+C.subscribePlay(renderPlayStatus);
 function playQuestion(){
   var q=curQ();if(!q)return;
   var dur=C.playTarget(q);
+  renderPlayStatus();
   var t0=performance.now();
   clearInterval(playTimer);
   playTimer=setInterval(function(){
+    if(C.getPlayState().status==="error"){clearInterval(playTimer);drawContour(null);return;}
     var elapsed=(performance.now()-t0)/1000;
     var p=C.playProgress();
     if(p<0)p=elapsed/q.duration;
@@ -1069,7 +1152,8 @@ function renderRound(){
     '<canvas id="contour" aria-label="原声音调曲线"></canvas>'+
     '<p class="hint">曲线是这条真实录音的主导音调走向，底纹是有声音的段落。'+esc(q.hint)+"</p>"+
     '<p class="hint">素材：'+esc(q.source.title)+" — "+esc(q.source.author)+"（"+esc(q.source.site)+"，"+esc(q.source.license)+'）</p>'+
-    '<button class="big" id="btnPlay">听真实原声（可重听）</button>';
+    '<button class="big" id="btnPlay">听真实原声（可重听）</button>'+
+    '<p class="playstatus" id="playStatus" role="status"></p>';
 
   if(spectate){
     h+='<p class="waiting">你中途加入，下一轮开始参与，先听听这道题吧。</p>';
@@ -1106,6 +1190,9 @@ function renderRound(){
   $("#app").innerHTML=h;
   drawContour(null);
   $("#btnPlay").onclick=playQuestion;
+  playStatusQid=q.id;
+  if(C.getPlayState().qid&&C.getPlayState().qid!==q.id)C.stopTargetSpeech();
+  renderPlayStatus();
   var b;
   if(b=$("#btnMic2"))b.onclick=function(){var p=C.requestMic();p.then(function(){refreshMicUI();render();});};
   if(b=$("#btnRec"))b.onclick=function(){startRecording();};
